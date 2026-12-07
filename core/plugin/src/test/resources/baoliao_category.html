@@ -1,0 +1,2171 @@
+<! -- time (2026-12-07 12:00:34) -->
+<!DOCTYPE HTML>
+<html class="no-js"  lang="zh-CN" >
+<head>
+<meta charset="UTF-8">
+<meta name="HandheldFriendly" content="true">
+<!-- ai edit [2026-11-18] P1-03 A2：首屏 CSS 预设导航高度 --nav-h（替代 index.js 中 DCL 后的 updatePadding 补距）。
+     取值依据（可由 CSS 推导，非纯示意）：
+       navbar.php 的 #navbar.navbar 上下 padding:1rem（共 32px）；
+       内部 logo 为 <img height="40">（文字 logo 为 line-height 1.5 × 1.25rem ≈ 30px + 上下 padding 5px×2 ≈ 40px），
+       故 #navbar 内容高约 40px → 总高 ≈ 40 + 32 = 72px。
+     桌面（≥768）取 72px；移动端（<768）navbar 折叠、无 nav-link 变高，高度同为 ≈72px。
+     ≥1200 沿用 1272px 宽实测值 124px（含桌面端额外导航行）。
+     index.js 的 ResizeObserver 会在实测偏差 >1px 时覆盖为真实值，此处初值越准首屏 CLS 越小。 -->
+<style id="cwv-nav-h">
+:root{--nav-h:72px}
+@media (min-width:768px){:root{--nav-h:72px}}
+@media (min-width:1200px){:root{--nav-h:124px}}
+#post article{margin-top:calc(var(--nav-h) + 10px)}
+/* #masthead .inner 需带 body.use-navbar 前缀：mirages.min.css 内有
+   body.use-navbar #masthead .inner{padding-top:3.75rem}（@media min-width:768px），
+   特异性 1id+2class 高于裸 #masthead .inner，不加前缀会被压回 60px。 */
+/* 必须超过 min.css 的 body.use-navbar #masthead .inner{padding-top:3.75rem}：
+   同特异性时后者（min.css 在 head.php 之后加载）会赢，故多加 html 前缀提升一级。 */
+html body #masthead .inner,html body.use-navbar #masthead .inner,html body.use-sidebar #masthead .inner{padding-top:calc(var(--nav-h) + 10px)}
+.ai-header-section{padding-top:calc(var(--nav-h) + 10px)}
+</style>
+<link rel="stylesheet" href="/usr/plugins/Common/ssp.css?v=9ac9bca">
+<link rel="canonical" href="https://www.51baoliao01.com/category/jrbl/" />
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- AI科技接口与中转页地址，index-ai.js / adfloat-entry.js 读取。 -->
+<!-- AI科技获取连接跳转链接接口服务，上线前需修改为线上环境的。未定义时回退线上 https://staff.zvpxyyql.cc -->
+
+<script type="text/javascript"> (function (search,match){ if ((match = search.match(/(?:[\?|&])s=([^&]+)/))){ location.replace("/search/"+match[1] + '/'); } })(location.search);</script>
+<script>Base64={_keyStr:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",decode:function(input){var output="";var chr1,chr2,chr3;var enc1,enc2,enc3,enc4;var i=0;input=input.replace(/[^A-Za-z0-9\+\/\=]/g,"");while(i<input.length){enc1=this._keyStr.indexOf(input.charAt(i++));enc2=this._keyStr.indexOf(input.charAt(i++));enc3=this._keyStr.indexOf(input.charAt(i++));enc4=this._keyStr.indexOf(input.charAt(i++));chr1=(enc1<<2)|(enc2>>4);chr2=((enc2&15)<<4)|(enc3>>2);chr3=((enc3&3)<<6)|enc4;output=output+String.fromCharCode(chr1);if(enc3!=64){output=output+String.fromCharCode(chr2)}if(enc4!=64){output=output+String.fromCharCode(chr3)}}output=Base64._utf8_decode(output);return output},_utf8_decode:function(utftext){var string="";var i=0;var c=c1=c2=0;while(i<utftext.length){c=utftext.charCodeAt(i);if(c<128){string+=String.fromCharCode(c);i++}else if((c>191)&&(c<224)){c2=utftext.charCodeAt(i+1);string+=String.fromCharCode(((c&31)<<6)|(c2&63));i+=2}else{c2=utftext.charCodeAt(i+1);c3=utftext.charCodeAt(i+2);string+=String.fromCharCode(((c&15)<<12)|((c2&63)<<6)|(c3&63));i+=3}}return string}};</script>
+<script>
+    Cookie = {
+        set: function (cname, cvalue, exdays) {
+            var d = new Date();
+            d.setTime(d.getTime() + (exdays * 1000));
+            var expires = "expires=" + d.toGMTString();
+            document.cookie = cname + "=" + cvalue + "; " + expires + "; path=/";
+        },
+        get: function (cname) {
+            var name = cname + "=";
+            var ca = document.cookie.split(';');
+            for (var i = 0; i < ca.length; i++) {
+                var c = ca[i].trim();
+                if (c.indexOf(name) == 0) {
+                    return c.substring(name.length, c.length);
+                }
+            }
+            return "";
+        },
+    }
+</script>
+<style>
+    .adspop .popup-container{position:fixed;top:0;left:0;right:0;bottom:0;background-color:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:9999}
+    .adspop .popup-container .popup-content{max-width:80vw;width:100%;max-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .adspop .popup-container .popup-close{width:42px;height:42px;margin-bottom:30px}
+    .adspop .popup-container .popup-close img{width:100%;height:100%}
+    .adspop .popup-container .popup-picture{width:100%;height:100%;text-align:center}
+    .adspop .popup-container .popup-picture img{max-width:50vw;max-height:70vh}
+    @media screen and (max-width:768px){.adspop .popup-container .popup-picture img{max-width:80vw;width:100%}}
+</style>
+<meta http-equiv="x-dns-prefetch-control" content="on">
+<title>今日爆料-最热视频福利情报 | 51爆料网</title>
+
+<meta name="twitter:site" content="@51bl_fun" />
+                           <meta property="og:locale" content="zh_CN"/>
+                            
+<meta property="og:title" content="今日爆料-最热视频福利情报 | 51爆料网"/>
+<meta property="og:site_name" content="51爆料网"/>
+<meta property="og:type" content="website"/>
+<meta property="og:description" content="今日爆料实时刷新！51爆料网专注全网最新热点，网红塌房、出轨抓包、反差实锤、聊天记录视频证据一网打尽。高颜值女神自慰挑逗、抖音网红约炮猛料、偷情曝光、嫩妹高潮喷水名场面，深夜福利拉满。刷瓜上头停不下来，直接硬到爆炸！51爆料网(www.51baoliao01.com)今日爆料最快最全，吃瓜群众首选平台，一键围观不迷路！"/>
+<meta property="og:url" content="https://www.51baoliao01.com/category/jrbl/"/>
+<meta property="og:image" content="https://www.51baoliao01.com/usr/themes/Mirages/images/social.png"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="今日爆料-最热视频福利情报 | 51爆料网" />
+<meta name="twitter:description" content="今日爆料实时刷新！51爆料网专注全网最新热点，网红塌房、出轨抓包、反差实锤、聊天记录视频证据一网打尽。高颜值女神自慰挑逗、抖音网红约炮猛料、偷情曝光、嫩妹高潮喷水名场面，深夜福利拉满。刷瓜上头停不下来，直接硬到爆炸！51爆料网(www.51baoliao01.com)今日爆料最快最全，吃瓜群众首选平台，一键围观不迷路！"/>
+<meta name="twitter:image" content="https://www.51baoliao01.com/usr/themes/Mirages/images/social.png"/><link rel="next" href="https://www.51baoliao01.com/category/jrbl/2/" />
+<script type="application/ld+json">{
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "今日爆料-最热视频福利情报 | 51爆料网",
+    "url": "https://www.51baoliao01.com/category/jrbl/",
+    "@id": "https://www.51baoliao01.com/category/jrbl/",
+    "description": "今日爆料实时刷新！51爆料网专注全网最新热点，网红塌房、出轨抓包、反差实锤、聊天记录视频证据一网打尽。高颜值女神自慰挑逗、抖音网红约炮猛料、偷情曝光、嫩妹高潮喷水名场面，深夜福利拉满。刷瓜上头停不下来，直接硬到爆炸！51爆料网(www.51baoliao01.com)今日爆料最快最全，吃瓜群众首选平台，一键围观不迷路！",
+    "inLanguage": "zh-CN",
+    "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "首页",
+                "item": "https://www.51baoliao01.com/"
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "今日爆料"
+            }
+        ]
+    }
+}</script><meta name="description" content="今日爆料实时刷新！51爆料网专注全网最新热点，网红塌房、出轨抓包、反差实锤、聊天记录视频证据一网打尽。高颜值女神自慰挑逗、抖音网红约炮猛料、偷情曝光、嫩妹高潮喷水名场面，深夜福利拉满。刷瓜上头停不下来，直接硬到爆炸！51爆料网(www.51baoliao01.com)今日爆料最快最全，吃瓜群众首选平台，一键围观不迷路！" />
+<meta name="robots" content="index, follow">
+<meta name="keywords" content="今日爆料,网红黑料,反差吃瓜,明星绯闻,51爆料网,抖音网红,福利姬,偷情曝光" />
+<meta name="template" content="Mirages" />
+<link rel="alternate" type="application/rss+xml" title="今日爆料 &raquo; 51爆料网 &raquo; RSS 2.0" href="/feed/category/jrbl/" />
+<link rel="alternate" type="application/rdf+xml" title="今日爆料 &raquo; 51爆料网 &raquo; RSS 1.0" href="/feed/rss/category/jrbl/" />
+<link rel="alternate" type="application/atom+xml" title="今日爆料 &raquo; 51爆料网 &raquo; ATOM 1.0" href="/feed/atom/category/jrbl/" />
+<link rel="stylesheet" type="text/css" href="/usr/plugins/FootMenu/assets/foot_menu.css?t=20231029" /><meta name="google-site-verification" content="TCr3v3rbBAnIIqnUOgbe3pFVrg5xjXGNtOlSRxoh4oI" />
+<meta name="yandex-verification" content="8d41082dd51e0a0f" /><style type="text/css">
+        /* Font - Open Sans */
+    @font-face {
+        font-family: 'Open Sans';
+        font-style: normal;
+        font-weight: 300;
+        font-display: fallback;
+        src: local('Open Sans Light'),
+        local('OpenSans-Light'),
+        url(/usr/themes/Mirages/fonts/OpenSans/300.woff2) format('woff2'),
+        url(/usr/themes/Mirages/fonts/OpenSans/300.woff) format('woff');
+    }
+    @font-face {
+        font-family: 'Open Sans';
+        font-style: italic;
+        font-weight: 300;
+        font-display: fallback;
+        src: local('Open Sans Light Italic'),
+        local('OpenSansLight-Italic'),
+        url(/usr/themes/Mirages/fonts/OpenSans/300i.woff2) format('woff2'),
+        url(/usr/themes/Mirages/fonts/OpenSans/300i.woff) format('woff');
+    }
+    @font-face {
+        font-family: 'Open Sans';
+        font-style: normal;
+        font-weight: 400;
+        font-display: fallback;
+        src: local('Open Sans'),
+        local('OpenSans'),
+        url(/usr/themes/Mirages/fonts/OpenSans/400.woff2) format('woff2'),
+        url(/usr/themes/Mirages/fonts/OpenSans/400.woff) format('woff');
+    }
+    @font-face {
+        font-family: 'Open Sans';
+        font-style: italic;
+        font-weight: 400;
+        font-display: fallback;
+        src: local('Open Sans Italic'),
+        local('OpenSans-Italic'),
+        url(/usr/themes/Mirages/fonts/OpenSans/400i.woff2) format('woff2'),
+        url(/usr/themes/Mirages/fonts/OpenSans/400i.woff) format('woff');
+    }
+        /* Lora */
+    @font-face {
+        font-family: 'Lora';
+        font-style: normal;
+        font-weight: 400;
+        font-display: fallback;
+        src:
+                local('Lora Regular'),
+                local('Lora-Regular'),
+                url(/usr/themes/Mirages/fonts/Lora/400.woff2) format('woff2'),
+                url(/usr/themes/Mirages/fonts/Lora/400.woff) format('woff');
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+        font-family: 'Lora';
+        font-style: normal;
+        font-weight: 700;
+        font-display: fallback;
+        src:
+                local('Lora Bold'),
+                local('Lora-Bold'),
+                url(/usr/themes/Mirages/fonts/Lora/700.woff2) format('woff2'),
+                url(/usr/themes/Mirages/fonts/Lora/700.woff) format('woff');
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+</style>
+<!-- ai edit: LOGO 迭代相关静态资源统一升级版本，避免命中旧缓存。 -->
+<link rel="stylesheet" href="/usr/themes/Mirages/css/7.10.0/mirages.min.css?v=ca52107">
+<link rel="stylesheet" href="/usr/themes/Mirages/css/7.10.0/common.css?v=9ac9bca">
+<link rel="stylesheet" href="/usr/themes/Mirages/css/7.10.0/search.css?v=2026082201">
+<link rel="stylesheet" href="/usr/themes/Mirages/css/7.10.0/swiper-bundle.min.css?v=4">
+<!-- AI EDIT -->
+<link rel="stylesheet" href="/usr/themes/Mirages/css/7.10.0/carousel.css?v=20261203-dplayer">
+<!-- AI EDIT -->
+<link rel="stylesheet" href="/usr/themes/Mirages/css/7.10.0/VirtualList/virtuallist.css?v=2026082201">
+
+<!-- ai1021 AI功能 start -->
+<link rel="stylesheet" type="text/css" href="/usr/plugins/ai/common/vant.css" />
+<link rel="stylesheet" type="text/css" href="/usr/plugins/ai/common/index.css?v=6" />
+<link rel="stylesheet" type="text/css" href="/usr/plugins/ai/common/index-ai.css?v=ca52107" />
+<link rel="stylesheet" type="text/css" href="/usr/plugins/ai/css/index.css?v=2026082201" />
+<link rel="stylesheet" type="text/css" href="/usr/plugins/Im/assets/im/im.css?v=7" />
+<!-- ai1021 AI功能 end -->
+<script type="text/javascript">
+    window['LocalConst'] = {
+        THEME_VERSION: "7.10.0",
+        BUILD: 1535,
+        BASE_SCRIPT_URL: "/usr/themes/Mirages/",
+        IS_MOBILE: false,
+        IS_PHONE: false,
+        IS_TABLET: false,
+        HAS_LOGIN: false,
+        IS_HTTPS: false,
+        ENABLE_PJAX: false,
+        ENABLE_WEBP: false,
+        SHOW_TOC: false,
+        ENABLE_IMAGE_SIZE_OPTIMIZE: false,
+        THEME_COLOR: '#1abc9c',
+        DISQUS_SHORT_NAME: '',
+        COMMENT_SYSTEM: 0,
+        OWO_API: '/usr/themes/Mirages/js/7.10.0/OwO.json',
+        COMMENT_SYSTEM_DISQUS: 1,
+        COMMENT_SYSTEM_DUOSHUO: 2,
+        COMMENT_SYSTEM_EMBED: 0,
+        PJAX_LOAD_STYLE: 0,
+        PJAX_LOAD_STYLE_SIMPLE: 0,
+        PJAX_LOAD_STYLE_CIRCLE: 1,
+        AUTO_NIGHT_SHIFT: false,
+        USE_MIRAGES_DARK: false,
+        PREFERS_DARK_MODE: false,
+        LIGHT_THEME_CLASS: "theme-white",
+        TOC_AT_LEFT: false,
+        SERIF_LOAD_NOTICE: '加载 Serif 字体可能需要 10 秒钟左右，请耐心等待',
+        ROOT_FONT_SIZE: '100',
+        BIAOQING_PAOPAO_PATH: '',
+        BIAOQING_ARU_PATH: '',
+        CDN_TYPE_OTHERS: -1,
+        CDN_TYPE_QINIU: 1,
+        CDN_TYPE_UPYUN: 2,
+        CDN_TYPE_LOCAL: 3,
+        CDN_TYPE_ALIYUN_OSS: 4,
+        CDN_TYPE_QCLOUD_CI: 5,
+        KEY_CDN_TYPE: '',
+        UPYUN_SPLIT_TAG: '!',
+        COMMENTS_ORDER: 'DESC',
+        ENABLE_MATH_JAX: false,
+        MATH_JAX_USE_DOLLAR: false,
+        ENABLE_FLOW_CHART: false,
+        ENABLE_MERMAID: false,
+        HIDE_CODE_LINE_NUMBER: false,
+        TRIM_LAST_LINE_BREAK_IN_CODE_BLOCK: true    };
+    var Mlog = function (message) {
+            };
+                    LocalConst.BIAOQING_PAOPAO_PATH = '/usr/plugins/Mirages/biaoqing/paopao/';
+        LocalConst.BIAOQING_ARU_PATH = '/usr/plugins/Mirages/biaoqing/aru/';
+        var BIAOQING_PAOPAO_PATH = LocalConst.BIAOQING_PAOPAO_PATH;
+        var BIAOQING_ARU_PATH = LocalConst.BIAOQING_ARU_PATH;
+                LocalConst.KEY_CDN_TYPE = 'mirages-cdn-type';
+        LocalConst.UPYUN_SPLIT_TAG = '!';
+    </script>
+    <script>
+        var hour = new Date().getHours();
+        if (hour <= 5 || hour >= 22) {
+            LocalConst.USE_MIRAGES_DARK = true;
+        }
+    </script>
+
+    <link rel="shortcut icon" href="https://www.51baoliao01.com/favicon.ico">
+
+
+
+<script type="text/javascript">
+    var autoHideElements = {};
+    var CSS = function (css) {
+        var link = document.createElement('link');
+        link.setAttribute('rel', 'stylesheet');
+        link.href = css;
+        document.head.appendChild(link);
+    };
+    var STYLE = function (style, type) {
+        type = type || 'text/css';
+        var s = document.createElement('style');
+        s.type = type;
+        s.textContent = style;
+        document.head.appendChild(s);
+    };
+    var JS = function (js, async) {
+        async = async || false;
+        var sc = document.createElement('script'), s = document.scripts[0];
+        sc.src = js; sc.async = async;
+        s.parentNode.insertBefore(sc, s);
+    };
+    var registAutoHideElement = function (selector) {
+        var tmp = autoHideElements[selector];
+        if (typeof(tmp) !== 'undefined') {
+            return;
+        }
+        var element = document.querySelector(selector);
+        if (element && typeof(Headroom) !== "undefined") {
+            var headroom = new Headroom(element, {
+                tolerance: 5,
+                offset : 5,
+                classes: {
+                    initial: "show",
+                    pinned: "show",
+                    unpinned: "hide"
+                }
+            });
+            headroom.init();
+            autoHideElements[selector] = headroom;
+        }
+    };
+    var ab2b64 = function (t) {
+        return new Promise(function (e) {
+            const n = new Blob([t]);
+            const r = new FileReader();
+            r.onload = function (t) {
+                const n = t.target.result;
+                const r = n.substring(n.indexOf(",") + 1);
+                e(r);
+            };
+            r.readAsDataURL(n);
+        });
+    };
+    var getImageAddon = function (cdnType, width, height) {
+        if (!LocalConst.ENABLE_IMAGE_SIZE_OPTIMIZE) {
+            return "";
+        }
+        if (cdnType == LocalConst.CDN_TYPE_LOCAL || cdnType == LocalConst.CDN_TYPE_OTHERS) {
+            return "";
+        }
+        var addon = "?";
+        if (cdnType == LocalConst.CDN_TYPE_UPYUN) {
+            addon = LocalConst.UPYUN_SPLIT_TAG;
+        }
+        var ratio = window.devicePixelRatio || 1;
+        width = width || window.innerWidth;
+        height = height || window.innerHeight;
+        width = width || 0;
+        height = height || 0;
+        if (width == 0 && height == 0) {
+            return "";
+        }
+        var format = "";
+        if (LocalConst.ENABLE_WEBP) {
+            if (cdnType == LocalConst.CDN_TYPE_ALIYUN_OSS) {
+                format = "/format,webp"
+            } else {
+                format = "/format/webp";
+            }
+        }
+        if (width >= height) {
+            if (cdnType == LocalConst.CDN_TYPE_UPYUN) {
+                addon += "/fw/" + parseInt(width * ratio) + "/quality/75" + format;
+            } else if(cdnType == LocalConst.CDN_TYPE_ALIYUN_OSS) {
+                addon += "x-oss-process=image/resize,w_" + parseInt(width * ratio) + "/quality,Q_75" + format;
+            } else {
+                addon += "imageView2/2/w/" + parseInt(width * ratio) + "/q/75" + format;
+            }
+        } else {
+            if (cdnType == LocalConst.CDN_TYPE_UPYUN) {
+                addon += "/fh/" + parseInt(width * ratio) + "/quality/75" + format;
+            } else if(cdnType == LocalConst.CDN_TYPE_ALIYUN_OSS) {
+                addon += "x-oss-process=image/resize,h_" + parseInt(width * ratio) + "/quality,Q_75" + format;
+            } else {
+                addon += "imageView2/2/h/" + parseInt(height * ratio) + "/q/75" + format;
+            }
+        }
+        return addon;
+    };
+    var getBgHeight = function(windowHeight, bannerHeight, mobileBannerHeight){
+        windowHeight = windowHeight || 560;
+        if (windowHeight > window.screen.availHeight) {
+            windowHeight = window.screen.availHeight;
+        }
+        bannerHeight = bannerHeight.trim();
+        mobileBannerHeight = mobileBannerHeight.trim();
+        if (window.innerHeight > window.innerWidth) {
+            bannerHeight = parseFloat(mobileBannerHeight);
+        } else {
+            bannerHeight = parseFloat(bannerHeight);
+        }
+        bannerHeight = Math.round(windowHeight * bannerHeight / 100);
+        return bannerHeight;
+    };
+    var registLoadBanner = function () {
+        if (window.asyncBannerLoadNum >= 0) {
+            window.asyncBannerLoadNum ++;
+            Mlog("Loading Banner: " + window.asyncBannerLoadNum);
+        }
+    };
+    var remove = function (element) {
+        if (element) {
+            if (typeof element['remove'] === 'function') {
+                element.remove();
+            } else if (element.parentNode) {
+                element.parentNode.removeChild(element);
+            }
+        }
+    };
+
+    var is_cdnimg = function (path) {
+        if (typeof (path) !== "string") {
+            return false
+        }
+        if (path.indexOf("/new/") !== -1) {
+            return true;
+        }
+        if (path.indexOf("/xiao/") !== -1) {
+            return true;
+        }
+        if (path.indexOf("/upload/upload/") !== -1) {
+            return true;
+        }
+        if (path.indexOf("/upload_01/") !== -1) {
+            return true;
+        }
+        if (path.indexOf("/uploads/") !== -1) {
+            return true;
+        }
+        return true;
+    }
+
+    // ai edit: 图片加载成功后移除广告封面占位图。
+    var loadBackgroundImage = function (bgUrl , bgEle){
+        $.ajax(bgUrl, {
+            xhrFields: {responseType: 'arraybuffer'}
+        }).then((res) => {
+            ab2b64(res).then((base64str) => {
+                let ary = bgUrl.split('.'),decryptStr = decryptImage(base64str);
+                bgEle.style.backgroundImage = 'url("data:image/'+ary.pop()+';base64,'+decryptStr+'")';
+                bgEle.classList.add('load-success');
+            });
+        })
+    }
+
+    var loadBannerDirect = function (backgroundImage, backgroundPosition, wrap, cdnType, width, height) {
+        var background = wrap.querySelector('.blog-background');
+        var imageSrc = backgroundImage + getImageAddon(cdnType, width, height);
+
+        Mlog("Start Loading Banner Direct... url: " + imageSrc + "  cdnType: " + cdnType);
+
+        if (typeof (backgroundPosition) === 'string' && backgroundPosition.length > 0) {
+            background.style.backgroundPosition = backgroundPosition;
+        }
+        loadBackgroundImage(backgroundImage, background);
+    };
+    var loadBanner = function (img, backgroundImage, backgroundPosition, wrap, cdnType, width, height, blured) {
+        var background = wrap.querySelector('.blog-background');
+        var container = wrap.querySelector('.lazyload-container');
+
+        if (!background) {
+            console.warn("background is null", background);
+            return;
+        }
+        if (!container) {
+            console.warn("container is null", container);
+            return;
+        }
+
+        var imageSrc = backgroundImage + getImageAddon(cdnType, width, height);
+
+        Mlog("Start Loading Banner... url: " + imageSrc + "  cdnType: " + cdnType);
+
+
+        background.classList.add("loading");
+
+        remove(img);
+        if (typeof(backgroundPosition) === 'string' && backgroundPosition.length > 0) {
+            container.style.backgroundPosition = backgroundPosition;
+            background.style.backgroundPosition = backgroundPosition;
+        }
+        container.style.backgroundImage = 'url("' + img.src + '")';
+        container.classList.add('loaded');
+
+        blured = blured || false;
+        if (blured) {
+            return;
+        }
+
+        // load Src background image
+        var largeImage = new Image();
+        largeImage.src = imageSrc;
+        largeImage.onload = function() {
+            remove(this);
+            if (typeof imageLoad !== 'undefined' && imageLoad >= 1) {
+                background.classList.add('bg-failed');
+            } else {
+                background.style.backgroundImage = 'url("' + imageSrc + '")';
+                background.classList.add('load-success');
+                background.classList.remove('loading');
+                container.classList.remove('loaded');
+            }
+            setTimeout(function () {
+                remove(container);
+                if (window.asyncBannerLoadCompleteNum >= 0) {
+                    window.asyncBannerLoadCompleteNum ++;
+                    Mlog("Loaded Banner: " + window.asyncBannerLoadCompleteNum);
+                    if (window.asyncBannerLoadCompleteNum === window.asyncBannerLoadNum) {
+                        window.asyncBannerLoadNum = -1170;
+                        window.asyncBannerLoadCompleteNum = -1170;
+                        $('body').trigger("ajax-banner:done");
+                    } else if (window.asyncBannerLoadCompleteNum > window.asyncBannerLoadNum) {
+                        console.error("loaded num is large than load num.");
+                        setTimeout(function () {
+                            window.asyncBannerLoadNum = -1170;
+                            window.asyncBannerLoadCompleteNum = -1170;
+                            $('body').trigger("ajax-banner:done");
+                        }, 1170);
+                    }
+                }
+            }, 1001);
+        };
+    };
+    var loadPrefersDarkModeState = function () {
+        var indicator = document.createElement('div');
+        indicator.className = 'dark-mode-state-indicator';
+        document.body.appendChild(indicator);
+        if (parseInt(mGetComputedStyle(indicator, 'z-index'), 10) === 11) {
+            LocalConst.PREFERS_DARK_MODE = true;
+        }
+        remove(indicator);
+    };
+    var mGetComputedStyle = function (element, style) {
+        var value;
+        if (window.getComputedStyle) {
+            // modern browsers
+            value = window.getComputedStyle(element).getPropertyValue(style);
+        } else if (element.currentStyle) {
+            // ie8-
+            value = element.currentStyle[style];
+        }
+        return value;
+    };
+    // ai edit: 根据图片 URL 和元素 ID 加载图片；同步更新 Swiper 克隆节点；无返回值。
+    var loadImage = function (imgUrl , imgEleId){
+        // Swiper loop 克隆 slide 会连 id 一起复制，getElementById 只命中第一个（可能是克隆），
+        // 原 slide 的占位图永远不被替换；改为按 id 属性选中全部元素统一替换
+        var imgEles = document.querySelectorAll('[id="' + imgEleId + '"]');
+        if (!imgEles.length) return;
+        $.ajax(imgUrl, {
+            xhrFields: {responseType: 'arraybuffer'}
+        }).then((res) => {
+            ab2b64(res).then((base64str) => {
+                let ext = imgEleId.split('.').pop(), decryptStr = decryptImage(base64str);
+                document.querySelectorAll('[id="' + imgEleId + '"]').forEach((el) => {
+                    el.src = 'data:image/'+ext+';base64,'+decryptStr+'';
+                });
+            });
+        })
+    }
+</script>
+<!-- ai edit -->
+<style>
+/* H5 可滑动分类菜单 - 固定在头部下方，仅移动端显示 */
+.mobile-category-nav{display:none;position:fixed;top:50px;left:0;right:0;z-index:97;background:rgb(33,35,34);overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;padding:.5rem .75rem}
+.mobile-category-nav::-webkit-scrollbar{display:none}
+.mobile-category-nav .mobile-category-list{display:flex!important;list-style:none!important;margin:0!important;padding:0!important;white-space:nowrap;gap:.6rem}
+.mobile-category-nav .mobile-category-list li{flex-shrink:0}
+.mobile-category-nav .mobile-category-list li a{display:block;padding:.5rem .6rem;font-size:.95rem;color:#888;text-decoration:none!important;white-space:nowrap;border-bottom:2px solid transparent!important}
+.mobile-category-nav .mobile-category-list li a.active{color:#fff;font-weight:bold;border-bottom:2px solid #e67e22!important;background:none}
+.mobile-category-nav .mobile-category-list li a:hover{color:#fff}
+.mobile-category-nav{display:none;top:50px}
+.mobile-category-spacer{display:none;height:46px}
+@media(max-width:767px){
+    .mobile-category-nav{display:block!important}
+    .mobile-category-spacer{display:block!important}
+}
+
+/* 文字广告 单行不换行 超出隐藏 */
+/*.txt-apps{flex-wrap:nowrap!important;overflow:hidden!important;max-height:3rem!important}*/
+.txt-apps a{min-width:calc(16.666% - .5rem)!important;margin-right:.6rem!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.2!important;padding-top:.5rem!important;padding-bottom:.5rem!important}
+.txt-apps a:nth-child(4n){margin-right:.6rem!important}
+.txt-apps a:nth-child(6n){margin-right:0!important}
+.post-content .xqbj-component-ssp-icon-grid img{margin:auto}
+@media(max-width:767px){
+    .txt-apps a{min-width:calc(25% - .45rem)!important;margin-right:.6rem!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+    .txt-apps a:nth-child(6n){margin-right:.6rem!important}
+    .txt-apps a:nth-child(4n){margin-right:0!important}
+}
+</style>
+<style type="text/css">
+    body, button, input, optgroup, select, textarea {
+        font-family: 'Mirages Custom', 'Merriweather', 'Open Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft Yahei', 'WenQuanYi Micro Hei',  'Segoe UI Emoji', 'Segoe UI Symbol', Helvetica, Arial, sans-serif;
+    }
+    .github-box, .github-box .github-box-title h3 {
+        font-family: 'Mirages Custom', 'Merriweather', 'Open Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft Yahei', 'WenQuanYi Micro Hei',  'Segoe UI Emoji', 'Segoe UI Symbol', Helvetica, Arial, sans-serif !important;
+    }
+    .aplayer {
+        font-family: 'Mirages Custom', 'Myriad Pro', 'Myriad Set Pro', 'Open Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft Yahei', 'WenQuanYi Micro Hei',  Helvetica, arial, sans-serif !important;
+    }
+    /* Serif */
+    body.content-lang-en.content-serif .post-content {
+        font-family: 'Lora', 'PT Serif', 'Source Serif Pro', Georgia, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft Yahei', 'WenQuanYi Micro Hei',  serif;
+    }
+    body.content-lang-en.content-serif.serif-fonts .post-content {
+        font-family: 'Lora', 'PT Serif', 'Source Serif Pro', 'Noto Serif CJK SC', 'Noto Serif CJK', 'Noto Serif SC', 'Source Han Serif SC', 'Source Han Serif', 'source-han-serif-sc', 'PT Serif', 'SongTi SC', 'MicroSoft Yahei',  serif;
+    }
+    body.serif-fonts .post-content, body.serif-fonts .blog-title {
+        font-family: 'Noto Serif CJK SC', 'Noto Serif CJK', 'Noto Serif SC', 'Source Han Serif SC', 'Source Han Serif', 'source-han-serif-sc', 'PT Serif', 'SongTi SC', 'MicroSoft Yahei',  Georgia, serif;
+    }
+    .dark-mode-state-indicator {
+        position: absolute;
+        top: -999em;
+        left: -999em;
+
+        z-index: 1;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .dark-mode-state-indicator {
+            z-index: 11;
+        }
+    }
+</style>
+<style type="text/css">
+    /** 页面样式调整 */
+        .post-buttons a {
+        width: -webkit-calc(100% / 2 - .3125rem);
+        width: calc(100% / 2 - .3125rem);
+    }
+    
+    </style>
+
+<meta name="yandex-verification" content="89193b827bffbfb9" />
+<meta name="google-site-verification" content="DA-sBMaOoALnJLDAoRm43u1e4ROVmlY8-lpzF7o_wEA" /><script>
+    var _czc = _czc || [];
+    var _hmt = _hmt || [];
+</script>
+            <script src="/usr/themes/Mirages/static/jquery/2.2.4/jquery.min.js" type="text/javascript"></script>
+        <script src="/usr/plugins/tbxw/js/zzz.js" type="text/javascript"></script>
+    <!-- ai edit [2026-11-18] P1-03/P1-04 CWV 修复脚本：必须同步、必须在 zzz.js 与上方内联 loadImage 定义之后 -->
+    <script src="/usr/themes/Mirages/js/7.10.0/cwv-fix.js?v=2026112101" type="text/javascript"></script>
+    <meta name="referrer" content="same-origin">
+</head>
+<style>
+    @media (max-width: 767px) {
+        #masthead.tags-page-mobile-spacer {
+            min-height: 1.75rem !important;
+            height: auto !important;
+            background: none !important;
+        }
+        #masthead.tags-page-mobile-spacer .inner {
+            height: 100% !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            background: transparent !important;
+        }
+
+    }
+</style>
+<body class="theme-dark dark-mode color-default card  open use-navbar  desktop chrome not-safari android">
+    <script>
+        loadPrefersDarkModeState();
+        if (LocalConst.USE_MIRAGES_DARK || (LocalConst.AUTO_NIGHT_SHIFT && LocalConst.PREFERS_DARK_MODE)) {
+            var body = document.querySelector("body");
+            body.classList.remove('theme-white');
+            body.classList.add('theme-dark');
+            body.classList.add('dark-mode');
+
+            if (LocalConst.USE_MIRAGES_DARK) {
+                body.classList.remove('dark-mode');
+            } else if (LocalConst.AUTO_NIGHT_SHIFT && LocalConst.PREFERS_DARK_MODE) {
+                body.classList.add('os-dark-mode');
+            }
+        }
+    </script>
+                <!--[if lt IE 9]>
+<div class="browse-happy" role="dialog">当前网页 <strong>不支持</strong> 你正在使用的浏览器. 为了正常的访问, 请 <a href="http://browsehappy.com/">升级你的浏览器</a>.</div>
+<![endif]-->
+<div class="sp-progress"></div>
+<div id="wrap">
+    <span id="backtop" class="waves-effect waves-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M297.4 201.4C309.9 188.9 330.2 188.9 342.7 201.4L502.7 361.4C515.2 373.9 515.2 394.2 502.7 406.7C490.2 419.2 469.9 419.2 457.4 406.7L320 269.3L182.6 406.6C170.1 419.1 149.8 419.1 137.3 406.6C124.8 394.1 124.8 373.8 137.3 361.3L297.3 201.3z"/></svg></span>
+    <header id="ai-navigation-container">
+    <div class="navbar-sidebar nav-fixed">
+    <div class="navbar-sidebar-item black">
+        <div id="toggle-nav" href="/">
+            <div class="img-black"><img src="/usr/plugins/ai/images/icon-black.png"></div><span>导航</span>
+        </div>
+    </div>
+    <div class="navbar-sidebar-item logo">
+        <a class="img" href="/">
+            <!-- <img src="/usr/plugins/Search/logo@3x.png" alt="logo"> -->
+            51爆料网
+        </a></div>
+    <div class="navbar-sidebar-item btns">
+        <div class="search">
+                <!-- web整改0623 start -->
+                <a id="navbar-search" class="search-form-input" href="/search-page.html" title="搜索...">
+                    <img class="img" src="/usr/themes/Mirages/css/7.10.0/icon-ss@3x.png" alt="">
+                </a>
+                <!-- web整改0623 end -->
+        </div>
+        <!-- ai1021 AI功能 start -->
+        <ul class='search-extra'>
+            <li>
+                <div  class='user_target user_target1'>
+                    <img v-if='u?.thumb' class='avatar_btn_user' :z-image-loader-url='u?.thumb' alt="avatar_btn"/>
+                    <img v-else class='avatar_btn' src='/usr/plugins/ai/images/avatar.png' alt="avatar_btn"/>
+                </div>
+                <i class="ai-dot hidden"></i><!-- else0610 消息中心：头像未读红点 -->
+                <div class="user_menu" role="menu">
+                    <div v-if="!isLogin">
+                        <div href="javascript:void(0);" class="login_btn side-toolbar-login-settings" role="menuitem">登录/注册</div>
+                    </div>
+                    <div v-else>
+                        <div class="userinfo">
+                            <h3 class="username">{{u.username}}</h3>
+                            <p class="userid">
+                                ID: <span>{{u.uid}}</span>
+                            </p>
+                        </div>
+                                                    <a href="/my/recharge/" role="menuitem">我的钱包</a>
+                            <a href="/my/image/complete/" role="menuitem">我的AI</a>
+                            <a href="/my/message/" role="menuitem">消息中心<i class="ai-dot-inline hidden"></i></a><!-- else0610 消息中心：消息中心入口 -->
+                                                <a href="javascript:void(0);" class="logout_btn side-toolbar-logout-submit" role="menuitem">退出</a>
+                    </div>
+                </div>
+            </li>
+        </ul>
+        <!-- ai1021 AI功能 end -->
+    </div>
+</div>
+<!-- else0610 消息中心 start：推送轮播条，收到广播后由 im.js 展示 -->
+<a class="ai-msg-toast hidden" href="/my/message/">
+    <img class="mt-ico" src="/usr/plugins/Im/assets/message/images/toast-icon.png?v=1" alt="">
+    <i class="mt-divider"></i>
+    <span class="mt-text">系统通知</span>
+    <span class="mt-more">立即查看<img class="mt-arrow" src="/usr/plugins/Im/assets/message/images/toast-arrow.svg" alt=""></span>
+</a>
+<!-- else0610 消息中心 end -->
+<!-- ai edit -->
+<div id="mobileCategoryNav" class="mobile-category-nav" style="position:fixed;left:0;right:0;z-index:97;background:rgb(33,35,34);overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding:.5rem .75rem">
+    <ul class="mobile-category-list">
+        <li><a href="/" >首页</a></li>
+                                <li><a href="/category/jrbl/" class="active">今日爆料</a></li>
+                <li><a href="/category/bljp/" >必撸精品</a></li>
+                <li><a href="/category/rmdg/" >热搜爆料</a></li>
+                <li><a href="/category/rmdj/" >AI短剧</a></li>
+                <li><a href="/category/xsxy/" >校园爆料</a></li>
+                <li><a href="/category/hjll/" >海角乱伦</a></li>
+                <li><a href="/category/mrds/" >每日大赛</a></li>
+                <li><a href="/category/thjp/" >探花精选</a></li>
+                <li><a href="/category/mxhl/" >网红明星</a></li>
+                <li><a href="/category/fccg/" >反差吃瓜</a></li>
+                <li><a href="/category/cgxw/" >吃瓜猎奇</a></li>
+                <li><a href="/category/dmwm/" >成人动漫</a></li>
+                <li><a href="/category/dyfjx/" >混剪PMV</a></li>
+                <li><a href="/category/cztz/" >寸止挑战</a></li>
+                <li><a href="/category/wmav/" >无码AV</a></li>
+                <li><a href="/category/omjp/" >欧美精品</a></li>
+                <li><a href="/category/yctg/" >原创投稿</a></li>
+                <li><a href="/category/bkdg/" >吃瓜榜单</a></li>
+            </ul>
+</div>
+<div id="mobileCategorySpacer" class="mobile-category-spacer"></div>
+<nav id="site-navigation" class="sidebar no-user-select" role="navigation">
+    <div id="nav">
+            <!-- web整改0623 start -->
+            <button type="button" id="sidebar-close-btn" class="sidebar-close-btn" aria-label="关闭">
+                <span class="xqbj-icon-guanbi" aria-hidden="true"></span>
+            </button>
+            <!-- web整改0623 end -->
+        <div class="author navbar-header">
+            <a href="/">
+                <img src="/usr/themes/Mirages/images/logo.jpeg" alt="51爆料网" width="100" height="100"/>
+            </a>
+        </div>
+        <!-- web整改0623 start: H5 search entry moved to the top navbar. -->
+        <!-- web整改0623 end -->
+        <ul id="menu-menu-1" class="menu navbar-nav" data-content="572">
+            <li class="menu-item"><a href="/">首页</a></li>
+            <li>
+                <a class="slide-toggle" style="display: none">分类</a>
+                <div class="category-list">
+                                        <ul class="list"><li class="category-level-0 category-parent"><a href="/category/jrbl/" class="">今日爆料</a></li><li class="category-level-0 category-parent"><a href="/category/bljp/" class="">必撸精品</a></li><li class="category-level-0 category-parent"><a href="/category/rmdg/" class="">热搜爆料</a></li><li class="category-level-0 category-parent"><a href="/category/rmdj/" class="">AI短剧</a></li><li class="category-level-0 category-parent"><a href="/category/xsxy/" class="">校园爆料</a></li><li class="category-level-0 category-parent"><a href="/category/hjll/" class="">海角乱伦</a></li><li class="category-level-0 category-parent"><a href="/category/mrds/" class="">每日大赛</a></li><li class="category-level-0 category-parent"><a href="/category/thjp/" class="">探花精选</a></li><li class="category-level-0 category-parent"><a href="/category/mxhl/" class="">网红明星</a></li><li class="category-level-0 category-parent"><a href="/category/fccg/" class="">反差吃瓜</a></li><li class="category-level-0 category-parent"><a href="/category/cgxw/" class="">吃瓜猎奇</a></li><li class="category-level-0 category-parent"><a href="/category/dmwm/" class="">成人动漫</a></li><li class="category-level-0 category-parent"><a href="/category/dyfjx/" class="">混剪PMV</a></li><li class="category-level-0 category-parent"><a href="/category/cztz/" class="">寸止挑战</a></li><li class="category-level-0 category-parent"><a href="/category/wmav/" class="">无码AV</a></li><li class="category-level-0 category-parent"><a href="/category/omjp/" class="">欧美精品</a></li><li class="category-level-0 category-parent"><a href="/category/yctg/" class="">原创投稿</a></li><li class="category-level-0 category-parent"><a href="/category/bkdg/" class="">吃瓜榜单</a></li></ul>                </div>
+            </li>
+                                                        <li class="menu-item">
+                    <a class=""  href="/hjdl.html" title="回家的路"  >回家的路</a>
+                </li>
+                                                            <li class="menu-item">
+                    <a class=""  href="/160459.html" title="主播招募"  >主播招募</a>
+                </li>
+                                                            <li class="menu-item">
+                    <a class="" target="_blank" href="/swhz.html" title="商务合作" rel="nofollow" >商务合作</a>
+                </li>
+                                                            <li class="menu-item">
+                    <a class="" target="_blank" href="/miguo.html" title="蜜果短剧"  >蜜果短剧</a>
+                </li>
+                                                            <li class="menu-item">
+                    <a class="" target="_blank" href="/51hailiao.html" title="每日嗨聊"  >每日嗨聊</a>
+                </li>
+                                                            <li class="menu-item">
+                    <a class="" target="_blank" href="/fuli.html" title="福利应用" rel="nofollow" >福利应用</a>
+                </li>
+                                                            <li class="menu-item">
+                    <a class=""  href="/tgqg.html" title="投稿求瓜"  >投稿求瓜</a>
+                </li>
+                                                            <li class="menu-item">
+                    <a class=""  href="/yczm.html" title="原创招募"  >原创招募</a>
+                </li>
+                                                            <li class="menu-item">
+                    <a class=""  href="/156902.html" title="加入我们"  >加入我们</a>
+                </li>
+                                                            <li class="menu-item">
+                    <a class="" target="_blank" href="/qun.html" title="官方QQ群" rel="nofollow" >官方QQ群</a>
+                </li>
+                                                            <li class="menu-item">
+                    <a class="" target="_blank" href="/telegram.html" title="官方Telegram" rel="nofollow" >官方Telegram</a>
+                </li>
+                                                            <li class="menu-item">
+                    <a class=""  href="/archives.html" title="往期内容"  >往期内容</a>
+                </li>
+                                    </ul>
+    </div>
+                <div id="nav-toolbar">
+            <div class="side-toolbar">
+                <ul class="side-toolbar-list">
+                                        <li><a id="side-toolbar-fa-solid fa-mobile-screen-button" href="https://a047.igsoecpww.cc" title="51爆料APP" target="_blank" rel="nofollow" ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M144 128C144 92.7 172.7 64 208 64L432 64C467.3 64 496 92.7 496 128L496 512C496 547.3 467.3 576 432 576L208 576C172.7 576 144 547.3 144 512L144 128zM208 128L208 432L432 432L432 128L208 128zM320 536C337.7 536 352 521.7 352 504C352 486.3 337.7 472 320 472C302.3 472 288 486.3 288 504C288 521.7 302.3 536 320 536z"/></svg></a></li><li><a id="side-toolbar-fa-brands fa-github" href="/github.html" title="官方GitHub" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M237.9 461.4C237.9 463.4 235.6 465 232.7 465C229.4 465.3 227.1 463.7 227.1 461.4C227.1 459.4 229.4 457.8 232.3 457.8C235.3 457.5 237.9 459.1 237.9 461.4zM206.8 456.9C206.1 458.9 208.1 461.2 211.1 461.8C213.7 462.8 216.7 461.8 217.3 459.8C217.9 457.8 216 455.5 213 454.6C210.4 453.9 207.5 454.9 206.8 456.9zM251 455.2C248.1 455.9 246.1 457.8 246.4 460.1C246.7 462.1 249.3 463.4 252.3 462.7C255.2 462 257.2 460.1 256.9 458.1C256.6 456.2 253.9 454.9 251 455.2zM316.8 72C178.1 72 72 177.3 72 316C72 426.9 141.8 521.8 241.5 555.2C254.3 557.5 258.8 549.6 258.8 543.1C258.8 536.9 258.5 502.7 258.5 481.7C258.5 481.7 188.5 496.7 173.8 451.9C173.8 451.9 162.4 422.8 146 415.3C146 415.3 123.1 399.6 147.6 399.9C147.6 399.9 172.5 401.9 186.2 425.7C208.1 464.3 244.8 453.2 259.1 446.6C261.4 430.6 267.9 419.5 275.1 412.9C219.2 406.7 162.8 398.6 162.8 302.4C162.8 274.9 170.4 261.1 186.4 243.5C183.8 237 175.3 210.2 189 175.6C209.9 169.1 258 202.6 258 202.6C278 197 299.5 194.1 320.8 194.1C342.1 194.1 363.6 197 383.6 202.6C383.6 202.6 431.7 169 452.6 175.6C466.3 210.3 457.8 237 455.2 243.5C471.2 261.2 481 275 481 302.4C481 398.9 422.1 406.6 366.2 412.9C375.4 420.8 383.2 435.8 383.2 459.3C383.2 493 382.9 534.7 382.9 542.9C382.9 549.4 387.5 557.3 400.2 555C500.2 521.8 568 426.9 568 316C568 177.3 455.5 72 316.8 72zM169.2 416.9C167.9 417.9 168.2 420.2 169.9 422.1C171.5 423.7 173.8 424.4 175.1 423.1C176.4 422.1 176.1 419.8 174.4 417.9C172.8 416.3 170.5 415.6 169.2 416.9zM158.4 408.8C157.7 410.1 158.7 411.7 160.7 412.7C162.3 413.7 164.3 413.4 165 412C165.7 410.7 164.7 409.1 162.7 408.1C160.7 407.5 159.1 407.8 158.4 408.8zM190.8 444.4C189.2 445.7 189.8 448.7 192.1 450.6C194.4 452.9 197.3 453.2 198.6 451.6C199.9 450.3 199.3 447.3 197.3 445.4C195.1 443.1 192.1 442.8 190.8 444.4zM179.4 429.7C177.8 430.7 177.8 433.3 179.4 435.6C181 437.9 183.7 438.9 185 437.9C186.6 436.6 186.6 434 185 431.7C183.6 429.4 181 428.4 179.4 429.7z"/></svg></a></li><li><a id="side-toolbar-fa-brands fa-qq" href="/qun.html" title="官方QQ群" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M530.1 484.4C518.6 485.8 485.2 431.7 485.2 431.7C485.2 463 469.1 503.9 434.2 533.5C451 538.7 489 552.7 480 567.9C472.7 580.2 354.5 575.8 320.4 571.9C286.3 575.7 168.1 580.2 160.8 567.9C151.8 552.7 189.7 538.7 206.6 533.5C171.7 504 155.5 463.1 155.5 431.7C155.5 431.7 122.2 485.8 110.6 484.4C105.2 483.8 98.2 454.8 119.9 384.7C130.2 351.7 141.9 324.2 160 278.9C156.9 162 205.2 63.9 320.3 63.9C434 63.9 483.5 160 480.6 278.9C498.7 324.1 510.5 351.8 520.7 384.7C542.5 454.8 535.4 483.8 530 484.4z"/></svg></a></li><li><a id="side-toolbar-fa-brands fa-telegram" href="/telegram.html" title="官方电报群" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M320 72C183 72 72 183 72 320C72 457 183 568 320 568C457 568 568 457 568 320C568 183 457 72 320 72zM435 240.7C431.3 279.9 415.1 375.1 406.9 419C403.4 437.6 396.6 443.8 390 444.4C375.6 445.7 364.7 434.9 350.7 425.7C328.9 411.4 316.5 402.5 295.4 388.5C270.9 372.4 286.8 363.5 300.7 349C304.4 345.2 367.8 287.5 369 282.3C369.2 281.6 369.3 279.2 367.8 277.9C366.3 276.6 364.2 277.1 362.7 277.4C360.5 277.9 325.6 300.9 258.1 346.5C248.2 353.3 239.2 356.6 231.2 356.4C222.3 356.2 205.3 351.4 192.6 347.3C177.1 342.3 164.7 339.6 165.8 331C166.4 326.5 172.5 322 184.2 317.3C256.5 285.8 304.7 265 328.8 255C397.7 226.4 412 221.4 421.3 221.2C423.4 221.2 427.9 221.7 430.9 224.1C432.9 225.8 434.1 228.2 434.4 230.8C434.9 234 435 237.3 434.8 240.6z"/></svg></a></li><li><a id="side-toolbar-fa-brands fa-x-twitter" href="/twitter.html" title="官方推特" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M453.2 112L523.8 112L369.6 288.2L551 528L409 528L297.7 382.6L170.5 528L99.8 528L264.7 339.5L90.8 112L236.4 112L336.9 244.9L453.2 112zM428.4 485.8L467.5 485.8L215.1 152L173.1 152L428.4 485.8z"/></svg></a></li>                                            <li><a id="side-toolbar-read-settings" href="javascript:void(0);" title="阅读设置"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M349.1 114.7C343.9 103.3 332.5 96 320 96C307.5 96 296.1 103.3 290.9 114.7L123.5 480L112 480C94.3 480 80 494.3 80 512C80 529.7 94.3 544 112 544L200 544C217.7 544 232 529.7 232 512C232 494.3 217.7 480 200 480L193.9 480L215.9 432L424.2 432L446.2 480L440.1 480C422.4 480 408.1 494.3 408.1 512C408.1 529.7 422.4 544 440.1 544L528.1 544C545.8 544 560.1 529.7 560.1 512C560.1 494.3 545.8 480 528.1 480L516.6 480L349.2 114.7zM394.8 368L245.2 368L320 204.8L394.8 368z"/></svg></a></li>
+                                    </ul>
+                <div class="read-settings-container animated">
+                    <div class="read-settings animated">
+                        <div class="font-size-controls animated">
+                            <button type="button" class="font-size-control control-btn-smaller waves-effect waves-button" data-mode="smaller">A</button>
+                            <button type="button" class="font-size-display" disabled>100%</button>
+                            <button type="button" class="font-size-control control-btn-larger waves-effect waves-button" data-mode="larger">A</button>
+                        </div>
+                        <div class="background-color-controls animated">
+                            <ul>
+                                <li><a href="javascript:void(0)" title="自动模式" class="background-color-control auto " data-mode="auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M512 320C512 214 426 128 320 128L320 512C426 512 512 426 512 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320z"/></svg></a></li>
+                                <li><a href="javascript:void(0)" title="日间模式" class="background-color-control white " data-mode="white"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M320 576C178.6 576 64 461.4 64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576zM438 209.7C427.3 201.9 412.3 204.3 404.5 215L285.1 379.2L233 327.1C223.6 317.7 208.4 317.7 199.1 327.1C189.8 336.5 189.7 351.7 199.1 361L271.1 433C276.1 438 282.9 440.5 289.9 440C296.9 439.5 303.3 435.9 307.4 430.2L443.3 243.2C451.1 232.5 448.7 217.5 438 209.7z"/></svg></a></li>
+                                <li><a href="javascript:void(0)" title="日落模式" class="background-color-control sunset " data-mode="sunset"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M320 576C178.6 576 64 461.4 64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576zM438 209.7C427.3 201.9 412.3 204.3 404.5 215L285.1 379.2L233 327.1C223.6 317.7 208.4 317.7 199.1 327.1C189.8 336.5 189.7 351.7 199.1 361L271.1 433C276.1 438 282.9 440.5 289.9 440C296.9 439.5 303.3 435.9 307.4 430.2L443.3 243.2C451.1 232.5 448.7 217.5 438 209.7z"/></svg></a></li>
+                                <li><a href="javascript:void(0)" title="夜间模式" class="background-color-control dark selected" data-mode="dark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M320 576C178.6 576 64 461.4 64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576zM438 209.7C427.3 201.9 412.3 204.3 404.5 215L285.1 379.2L233 327.1C223.6 317.7 208.4 317.7 199.1 327.1C189.8 336.5 189.7 351.7 199.1 361L271.1 433C276.1 438 282.9 440.5 289.9 440C296.9 439.5 303.3 435.9 307.4 430.2L443.3 243.2C451.1 232.5 448.7 217.5 438 209.7z"/></svg></a></li>
+                            </ul>
+                        </div>
+                        <div class="font-family-controls">
+                            <button type="button" class="font-family-control  control-btn-serif" data-mode="serif">Serif</button>
+                            <button type="button" class="font-family-control selected control-btn-sans-serif" data-mode="sans-serif">Sans Serif</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+
+<!-- Fixed navbar -->
+<nav id="navbar" class="navbar navbar-expand-md navbar-color fixed-top no-user-select">
+    <div class="container-fluid">
+                <a class="navbar-brand " href="/"><img src="/usr/themes/Mirages/images/header-logo.png?v=2026082201" alt="Logo" height="40"/></a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav mr-auto">
+                                <li class="nav-item">
+                                        <li class="nav-item category-level-0 category-parent"><a href="/category/jrbl/" class="nav-link">今日爆料</a></li><li class="nav-item category-level-0 category-parent"><a href="/category/bljp/" class="nav-link">必撸精品</a></li><li class="nav-item category-level-0 category-parent"><a href="/category/rmdg/" class="nav-link">热搜爆料</a></li><li class="nav-item category-level-0 category-parent"><a href="/category/rmdj/" class="nav-link">AI短剧</a></li><li class="nav-item category-level-0 category-parent"><a href="/category/xsxy/" class="nav-link">校园爆料</a></li><li class="nav-item category-level-0 category-parent"><a href="/category/hjll/" class="nav-link">海角乱伦</a></li><li class="nav-item category-level-0 category-parent"><a href="/category/mrds/" class="nav-link">每日大赛</a></li><li class="nav-item category-level-0 category-parent"><a href="/category/thjp/" class="nav-link">探花精选</a></li><li class="nav-item category-level-0 category-parent"><a href="/category/mxhl/" class="nav-link">网红明星</a></li><li class="nav-item category-level-0 category-parent"><a href="/category/fccg/" class="nav-link">反差吃瓜</a></li><li class="nav-item category-level-0 category-parent"><a href="/category/cgxw/" class="nav-link">吃瓜猎奇</a></li><li class="nav-item category-level-0 category-parent"><a href="/category/dmwm/" class="nav-link">成人动漫</a></li><li class="nav-item category-level-0 category-parent"><a href="/category/dyfjx/" class="nav-link">混剪PMV</a></li><li class="nav-item category-level-0 category-parent"><a href="/category/cztz/" class="nav-link">寸止挑战</a></li><li class="nav-item category-level-0 category-parent"><a href="/category/wmav/" class="nav-link">无码AV</a></li><li class="nav-item category-level-0 category-parent"><a href="/category/omjp/" class="nav-link">欧美精品</a></li><li class="nav-item category-level-0 category-parent"><a href="/category/yctg/" class="nav-link">原创投稿</a></li><li class="nav-item category-level-0 category-parent"><a href="/category/bkdg/" class="nav-link">吃瓜榜单</a></li>                </li>
+                                                                                                                                                                                                                                                                                                <li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" id="more-menu-dropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">更多</a>
+    <ul class="dropdown-menu" aria-labelledby="more-menu-dropdown">
+        <li class="dropdown-item"><a href="/hjdl.html"  title="回家的路">回家的路</a></li><li class="dropdown-item"><a href="/160459.html"  title="主播招募">主播招募</a></li><li class="dropdown-item"><a href="/swhz.html" target="_blank" title="商务合作"rel="nofollow">商务合作</a></li><li class="dropdown-item"><a href="/miguo.html" target="_blank" title="蜜果短剧">蜜果短剧</a></li><li class="dropdown-item"><a href="/51hailiao.html" target="_blank" title="每日嗨聊">每日嗨聊</a></li><li class="dropdown-item"><a href="/fuli.html" target="_blank" title="福利应用"rel="nofollow">福利应用</a></li><li class="dropdown-item"><a href="/tgqg.html"  title="投稿求瓜">投稿求瓜</a></li><li class="dropdown-item"><a href="/yczm.html"  title="原创招募">原创招募</a></li><li class="dropdown-item"><a href="/156902.html"  title="加入我们">加入我们</a></li><li class="dropdown-item"><a href="/qun.html" target="_blank" title="官方QQ群"rel="nofollow">官方QQ群</a></li><li class="dropdown-item"><a href="/telegram.html" target="_blank" title="官方Telegram"rel="nofollow">官方Telegram</a></li><li class="dropdown-item"><a href="/archives.html"  title="往期内容">往期内容</a></li></ul></li>            </ul>
+
+                        <ul class="navbar-nav side-toolbar-list">
+                <li class="navbar-search-container">
+                    <!-- web整改0623 start -->
+                    <a id="navbar-search" class="search-form-input" href="/search-page.html" title="搜索...">
+                    <!-- web整改0623 end --><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M480 272C480 317.9 465.1 360.3 440 394.7L566.6 521.4C579.1 533.9 579.1 554.2 566.6 566.7C554.1 579.2 533.8 579.2 521.3 566.7L394.7 440C360.3 465.1 317.9 480 272 480C157.1 480 64 386.9 64 272C64 157.1 157.1 64 272 64C386.9 64 480 157.1 480 272zM272 416C351.5 416 416 351.5 416 272C416 192.5 351.5 128 272 128C192.5 128 128 192.5 128 272C128 351.5 192.5 416 272 416z"/></svg></a>
+                </li>
+                <li><a id="nav-side-toolbar-fa-solid fa-mobile-screen-button" href="https://a047.igsoecpww.cc" title="51爆料APP" target="_blank" rel="nofollow" ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M144 128C144 92.7 172.7 64 208 64L432 64C467.3 64 496 92.7 496 128L496 512C496 547.3 467.3 576 432 576L208 576C172.7 576 144 547.3 144 512L144 128zM208 128L208 432L432 432L432 128L208 128zM320 536C337.7 536 352 521.7 352 504C352 486.3 337.7 472 320 472C302.3 472 288 486.3 288 504C288 521.7 302.3 536 320 536z"/></svg></a></li><li><a id="nav-side-toolbar-fa-brands fa-github" href="/github.html" title="官方GitHub" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M237.9 461.4C237.9 463.4 235.6 465 232.7 465C229.4 465.3 227.1 463.7 227.1 461.4C227.1 459.4 229.4 457.8 232.3 457.8C235.3 457.5 237.9 459.1 237.9 461.4zM206.8 456.9C206.1 458.9 208.1 461.2 211.1 461.8C213.7 462.8 216.7 461.8 217.3 459.8C217.9 457.8 216 455.5 213 454.6C210.4 453.9 207.5 454.9 206.8 456.9zM251 455.2C248.1 455.9 246.1 457.8 246.4 460.1C246.7 462.1 249.3 463.4 252.3 462.7C255.2 462 257.2 460.1 256.9 458.1C256.6 456.2 253.9 454.9 251 455.2zM316.8 72C178.1 72 72 177.3 72 316C72 426.9 141.8 521.8 241.5 555.2C254.3 557.5 258.8 549.6 258.8 543.1C258.8 536.9 258.5 502.7 258.5 481.7C258.5 481.7 188.5 496.7 173.8 451.9C173.8 451.9 162.4 422.8 146 415.3C146 415.3 123.1 399.6 147.6 399.9C147.6 399.9 172.5 401.9 186.2 425.7C208.1 464.3 244.8 453.2 259.1 446.6C261.4 430.6 267.9 419.5 275.1 412.9C219.2 406.7 162.8 398.6 162.8 302.4C162.8 274.9 170.4 261.1 186.4 243.5C183.8 237 175.3 210.2 189 175.6C209.9 169.1 258 202.6 258 202.6C278 197 299.5 194.1 320.8 194.1C342.1 194.1 363.6 197 383.6 202.6C383.6 202.6 431.7 169 452.6 175.6C466.3 210.3 457.8 237 455.2 243.5C471.2 261.2 481 275 481 302.4C481 398.9 422.1 406.6 366.2 412.9C375.4 420.8 383.2 435.8 383.2 459.3C383.2 493 382.9 534.7 382.9 542.9C382.9 549.4 387.5 557.3 400.2 555C500.2 521.8 568 426.9 568 316C568 177.3 455.5 72 316.8 72zM169.2 416.9C167.9 417.9 168.2 420.2 169.9 422.1C171.5 423.7 173.8 424.4 175.1 423.1C176.4 422.1 176.1 419.8 174.4 417.9C172.8 416.3 170.5 415.6 169.2 416.9zM158.4 408.8C157.7 410.1 158.7 411.7 160.7 412.7C162.3 413.7 164.3 413.4 165 412C165.7 410.7 164.7 409.1 162.7 408.1C160.7 407.5 159.1 407.8 158.4 408.8zM190.8 444.4C189.2 445.7 189.8 448.7 192.1 450.6C194.4 452.9 197.3 453.2 198.6 451.6C199.9 450.3 199.3 447.3 197.3 445.4C195.1 443.1 192.1 442.8 190.8 444.4zM179.4 429.7C177.8 430.7 177.8 433.3 179.4 435.6C181 437.9 183.7 438.9 185 437.9C186.6 436.6 186.6 434 185 431.7C183.6 429.4 181 428.4 179.4 429.7z"/></svg></a></li><li><a id="nav-side-toolbar-fa-brands fa-qq" href="/qun.html" title="官方QQ群" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M530.1 484.4C518.6 485.8 485.2 431.7 485.2 431.7C485.2 463 469.1 503.9 434.2 533.5C451 538.7 489 552.7 480 567.9C472.7 580.2 354.5 575.8 320.4 571.9C286.3 575.7 168.1 580.2 160.8 567.9C151.8 552.7 189.7 538.7 206.6 533.5C171.7 504 155.5 463.1 155.5 431.7C155.5 431.7 122.2 485.8 110.6 484.4C105.2 483.8 98.2 454.8 119.9 384.7C130.2 351.7 141.9 324.2 160 278.9C156.9 162 205.2 63.9 320.3 63.9C434 63.9 483.5 160 480.6 278.9C498.7 324.1 510.5 351.8 520.7 384.7C542.5 454.8 535.4 483.8 530 484.4z"/></svg></a></li><li><a id="nav-side-toolbar-fa-brands fa-telegram" href="/telegram.html" title="官方电报群" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M320 72C183 72 72 183 72 320C72 457 183 568 320 568C457 568 568 457 568 320C568 183 457 72 320 72zM435 240.7C431.3 279.9 415.1 375.1 406.9 419C403.4 437.6 396.6 443.8 390 444.4C375.6 445.7 364.7 434.9 350.7 425.7C328.9 411.4 316.5 402.5 295.4 388.5C270.9 372.4 286.8 363.5 300.7 349C304.4 345.2 367.8 287.5 369 282.3C369.2 281.6 369.3 279.2 367.8 277.9C366.3 276.6 364.2 277.1 362.7 277.4C360.5 277.9 325.6 300.9 258.1 346.5C248.2 353.3 239.2 356.6 231.2 356.4C222.3 356.2 205.3 351.4 192.6 347.3C177.1 342.3 164.7 339.6 165.8 331C166.4 326.5 172.5 322 184.2 317.3C256.5 285.8 304.7 265 328.8 255C397.7 226.4 412 221.4 421.3 221.2C423.4 221.2 427.9 221.7 430.9 224.1C432.9 225.8 434.1 228.2 434.4 230.8C434.9 234 435 237.3 434.8 240.6z"/></svg></a></li><li><a id="nav-side-toolbar-fa-brands fa-x-twitter" href="/twitter.html" title="官方推特" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M160 96C124.7 96 96 124.7 96 160L96 480C96 515.3 124.7 544 160 544L480 544C515.3 544 544 515.3 544 480L544 160C544 124.7 515.3 96 480 96L160 96zM457.1 180L353.3 298.6L475.4 460L379.8 460L305 362.1L219.3 460L171.8 460L282.8 333.1L165.7 180L263.7 180L331.4 269.5L409.6 180L457.1 180zM419.3 431.6L249.4 206.9L221.1 206.9L392.9 431.6L419.3 431.6z"/></svg></a></li>                                    <li>
+                        <a id="nav-side-toolbar-read-settings"  href="javascript:void(0);" title="阅读设置"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M349.1 114.7C343.9 103.3 332.5 96 320 96C307.5 96 296.1 103.3 290.9 114.7L123.5 480L112 480C94.3 480 80 494.3 80 512C80 529.7 94.3 544 112 544L200 544C217.7 544 232 529.7 232 512C232 494.3 217.7 480 200 480L193.9 480L215.9 432L424.2 432L446.2 480L440.1 480C422.4 480 408.1 494.3 408.1 512C408.1 529.7 422.4 544 440.1 544L528.1 544C545.8 544 560.1 529.7 560.1 512C560.1 494.3 545.8 480 528.1 480L516.6 480L349.2 114.7zM394.8 368L245.2 368L320 204.8L394.8 368z"/></svg></a>
+                        <div class="read-settings-container animated">
+                            <div class="read-settings animated">
+                                <div class="font-size-controls animated">
+                                    <button type="button" class="font-size-control control-btn-smaller waves-effect waves-button" data-mode="smaller">A</button>
+                                    <button type="button" class="font-size-display" disabled>100%</button>
+                                    <button type="button" class="font-size-control control-btn-larger waves-effect waves-button" data-mode="larger">A</button>
+                                </div>
+                                <div class="background-color-controls animated">
+                                    <ul>
+                                        <li><a href="javascript:void(0)" title="自动模式" class="background-color-control auto " data-mode="auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M512 320C512 214 426 128 320 128L320 512C426 512 512 426 512 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320z"/></svg></a></li>
+                                        <li><a href="javascript:void(0)" title="日间模式" class="background-color-control white " data-mode="white"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M512 320C512 214 426 128 320 128L320 512C426 512 512 426 512 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320z"/></svg></a></li>
+                                        <li><a href="javascript:void(0)" title="日落模式" class="background-color-control sunset " data-mode="sunset"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M512 320C512 214 426 128 320 128L320 512C426 512 512 426 512 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320z"/></svg></a></li>
+                                        <li><a href="javascript:void(0)" title="夜间模式" class="background-color-control dark selected" data-mode="dark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M512 320C512 214 426 128 320 128L320 512C426 512 512 426 512 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320z"/></svg></a></li>
+                                    </ul>
+                                </div>
+                                <div class="font-family-controls">
+                                    <button type="button" class="font-family-control  control-btn-serif" data-mode="serif">Serif</button>
+                                    <button type="button" class="font-family-control selected control-btn-sans-serif" data-mode="sans-serif">Sans Serif</button>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                                <!-- ai科技 start -->
+                <!--<li><a id="nav-side-toolbar-fa-brands" class="ai-link-ad" data-id="9" href="javascript:void(0)">
+                        <div class="flex-center">
+                            <img src="/usr/plugins/ai/images/ai.png" class="ai_btn" alt="ai_btn">
+                        </div>
+                    </a>
+                </li> -->
+                <!-- ai科技 end -->
+
+                <!-- 用户中心 start -->
+                <li>
+                    <div class='user_target user_target2'>
+                        <div class="flex-center">
+                            <img v-if='u?.thumb' class='avatar_btn user_avatar' :z-image-loader-url='u?.thumb'
+                                 alt="avatar_btn" />
+                            <img v-else class='avatar_btn' src='/usr/plugins/ai/images/avatar.png'
+                                 alt="avatar_btn" />
+                        </div>
+
+                    </div>
+                    <i class="ai-dot hidden"></i><!-- else0610 消息中心：头像未读红点 -->
+                    <div class="user_menu" role="menu">
+                        <div v-if="!isLogin">
+                            <a href="javascript:void(0);" class="login_btn side-toolbar-login-settings"
+                               role="menuitem">登录/注册</a>
+                        </div>
+                        <div v-else>
+                            <div class="userinfo">
+                                <h3 class="username">{{u.username}}</h3>
+                                <p class="userid">
+                                    ID: <span>{{u.uid}}</span>
+                                </p>
+                            </div>
+                                                            <a href="/my/recharge/" role="menuitem">我的钱包</a>
+                                <a href="/my/image/complete/" role="menuitem">我的AI</a>
+                                <a href="/my/message/" role="menuitem">消息中心<i class="ai-dot-inline hidden"></i></a><!-- else0610 消息中心：消息中心入口 -->
+                                                        <a href="javascript:void(0);" class="logout_btn side-toolbar-logout-submit"
+                               role="menuitem">退出</a>
+                        </div>
+                    </div>
+                </li>
+                <!-- 用户中心 end -->
+
+            </ul>
+        </div>
+    </div>
+</nav>
+    </header>
+    
+    <div id="body">
+        <style type="text/css">
+    /** 页面样式调整 */
+        @media(max-width: 767px) {
+        body.card #index, body.card #archive {
+            padding: 4rem 3rem 3.5rem;
+        }
+        body.card .container {
+            max-width: 710px;
+        }
+        body.card #index article, body.card #archive article {
+            padding: .9375rem 0 1.25rem;
+        }
+        body.card #index article .post-card-mask, body.card #archive article .post-card-mask {
+            background-color: rgba(0,0,0,.3);
+            height: 12.5rem;
+        }
+        body.card #index article .post-card-container, body.card #archive article .post-card-container {
+            padding: 1rem 1rem;
+        }
+        .page-navigator {
+            margin-top: 2rem;
+        }
+        body.card #index article .post-card-ads, body.card #archive article .post-card-ads {
+            background-color: rgba(0,0,0,.1);
+        }
+        body.card #index article .post-card-title, body.card #archive article .post-card-title {
+            font-size: 1.1625rem;
+        }
+    }
+    @media (max-width: 430px) {
+        .page-jump input {
+            max-width: 3.5rem;
+        }
+    }
+    @media (max-width: 390px) {
+        .page-jump input {
+            max-width: 3rem;
+        }
+    }
+    @media(max-width: 336px) {
+        body.card #index article .post-card-mask, body.card #archive article .post-card-mask {
+            height: 10.5rem;
+        }
+        a.btn, .btn>a {
+            padding: .4375rem 2.25rem;
+        }
+        .page-navigator {
+            margin-top: 1.5rem;
+        }
+    }
+    @media screen and (min-width: 768px) and (max-width: 1301px) {
+        body.card .container {
+            max-width: 720px;
+        }
+    }
+    @media screen and (min-width: 1302px) and (max-width: 1599px) {
+        body.card .container {
+            max-width: 864px;
+        }
+    }
+    @media screen and (min-width: 1600px) and (max-width: 1799px){
+        body.card .container {
+            max-width: 896px;
+        }
+    }
+    @media screen and (min-width: 1800px) and (max-width: 1999px){
+        body.card .container {
+            max-width: 960px;
+        }
+    }
+    @media screen and (min-width: 2000px) and (max-width: 2399px) {
+        body.card .container {
+            max-width: 992px;
+        }
+    }
+    @media screen and (min-width: 2400px) {
+        body.card .container {
+            max-width: 1024px;
+        }
+    }
+                    #qr-box {
+        background-color: transparent;
+    }
+            .post-buttons, #qr-box {
+        display: none;
+    }
+    #body-bottom {
+        margin-top: 0;
+    }
+            
+                .inner {
+        background-color: rgba(0,0,0,0.25);
+    }
+        #masthead {
+        min-height: 12.5rem;
+    }
+                </style>
+<style type="text/css">
+    </style>        <script type="text/javascript">
+            var wrap = document.querySelector('#wrap');
+            var navbar = document.querySelector('#navbar');
+            wrap.classList.remove('display-menu-tree');
+            var body = document.querySelector('body');
+            body.classList.remove('display-menu-tree');
+            LocalConst.TOC_AT_LEFT = false;
+            LocalConst.ENABLE_MATH_JAX = false;
+            LocalConst.ENABLE_FLOW_CHART = false;
+            LocalConst.ENABLE_MERMAID = false;
+            
+                        if (body.classList.contains('no-banner')) {
+                body.classList.remove('no-banner');
+            }                        if (body.classList.contains('content-lang-en')) {
+                body.classList.remove('content-lang-en');
+            }                        if (body.classList.contains('content-serif')) {
+                body.classList.remove('content-serif');
+            }            LocalConst.SHOW_TOC = false;
+                    </script>
+                                        <header id="masthead" class=" align-center align-middle no-banner-image" style="
+            height:
+        10;">
+            <div class="blog-background"></div>
+                        <script type="text/javascript">
+                // ai edit [2026-11-18] P1-03 A2：导航/正文顶部间距已由 head.php 首屏 CSS 的 --nav-h + calc() 负责，
+                // 这里原先被注释的 updatePadding 补距逻辑与 "head is not defined" 死代码一并清理。
+                            </script>
+                        <div class="inner">
+                <div class="container">
+                    <h1 class="blog-title" style="">
+                        今日爆料                    </h1>
+                                            <h2 class="blog-description">51爆料 今日爆料 全网最火最全的爆料汇总 轻松get当天最炸裂的猛料！</h2>
+                                    </div>
+
+            </div>
+                    </header>
+                            <div class="container">
+            <div class="row">
+<div data-ssp-container="ssp-float-icon-0817001" data-el-ignore></div>
+    <div id="archive" role="main" data-ssp-container="ssp-category-list-mix">
+                
+<nav aria-label="breadcrumb" class="xqbj-breadcrumb-container case-1">
+    <ul class="xqbj-breadcrumb">
+        <li class="xqbj-breadcrumb-item"><a href="/">51爆料网</a></li>
+        <li class="xqbj-breadcrumb-splitter">&gt;</li>
+
+                                <li aria-current="page">今日爆料</li>
+                        </ul>
+</nav>
+                                	                                                                        <article class="">
+                        <a  href="/archives/163327/" >
+                                                        <div class="post-card" id="post-card-163327" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120618200547388.jpeg', '', document.querySelector('#post-card-163327'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">PMV抖音风混剪 ninaloveu 巨乳肥臀性感十足 坏坏的英文老师热爱学外语</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆叔 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 混剪PMV</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                            <article class="ad-item"><div class="post-card" data-ssp-slot-node></div></article>
+                                                                                                                            <article class="">
+                        <a  href="/archives/163325/" >
+                                                        <div class="post-card" id="post-card-163325" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120618015545245.jpeg', '', document.querySelector('#post-card-163325'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">国产约炮大神 阿宾原创 约操JK制服极品模特 深喉口交吞吐之间被干到眼神迷离娇喘连连</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆弟 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 探花精选</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                            <article class="ad-item"><div class="post-card" data-ssp-slot-node></div></article>
+                                                                                                                            <article class="">
+                        <a  href="/archives/163328/" >
+                                                        <div class="post-card" id="post-card-163328" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120618334696099.jpeg', '', document.querySelector('#post-card-163328'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">哈尔滨道里区音乐女教师 杨安妮 重M极强受虐倾向 为了怀上别人的崽子向陌生男人求精 </h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆弟 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 校园爆料</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                            <article class="ad-item"><div class="post-card" data-ssp-slot-node></div></article>
+                                                                                                                            <article class="">
+                        <a  href="/archives/163354/" >
+                                                        <div class="post-card" id="post-card-163354" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261207/2026120711543553011.jpeg', '', document.querySelector('#post-card-163354'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">ST站网黄御姐 晨曦 自慰大秀 难耐性饥渴车内玩弄蜜穴 白皙巨乳疯狂揉搓淫荡爆棚！ </h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆哥 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 必撸精品</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                            <article class="ad-item"><div class="post-card" data-ssp-slot-node></div></article>
+                                                                                                                            <article class="">
+                        <a  href="/archives/163335/" >
+                                                        <div class="post-card" id="post-card-163335" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120619310183571.jpeg', '', document.querySelector('#post-card-163335'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">St站极品女优 aaa-00001 姐妹双花旦共享肉棒 轮番伺候口交骑乘后入 激情不断3p狂欢</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆小王 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 必撸精品</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                            <article class="ad-item"><div class="post-card" data-ssp-slot-node></div></article>
+                                                                                                                            <article class="">
+                        <a  href="/archives/163350/" >
+                                                        <div class="post-card" id="post-card-163350" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261207/2026120711394416356.jpeg', '', document.querySelector('#post-card-163350'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">极品网黄福利姬 小胡可可 福利私拍 约炮金主被各种调教 主动深喉吃鸡被暴操颜射</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆哥 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 必撸精品</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                            <article class="ad-item"><div class="post-card" data-ssp-slot-node></div></article>
+                                                                                                                            <article class="">
+                        <a  href="/archives/163333/" >
+                                                        <div class="post-card" id="post-card-163333" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120619105155320.jpeg', '', document.querySelector('#post-card-163333'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">OnlyFans极品网黄 米菲兔 潮湿自慰体验 浴室狂插白虎骚穴 高潮淫水四溅</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆小王 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 必撸精品</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                            <article class="ad-item"><div class="post-card" data-ssp-slot-node></div></article>
+                                                                                                                            <article class="">
+                        <a  href="/archives/163346/" >
+                                                        <div class="post-card" id="post-card-163346" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261207/2026120710400484757.jpeg', '', document.querySelector('#post-card-163346'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">糖心网黄福利姬 琦琦 福利佳作 与闺蜜双飞4P 激情深喉骑乘榨精 淫叫不断反差爆表</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆哥 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 必撸精品</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                            <article class="ad-item"><div class="post-card" data-ssp-slot-node></div></article>
+                                                                                                                            <article class="">
+                        <a  href="/archives/163326/" >
+                                                        <div class="post-card" id="post-card-163326" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120618150259426.jpeg', '', document.querySelector('#post-card-163326'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">推特欧美御姐 Pamsnusnu 训练结束后在健身房与健身教练的性爱福利 口交69深喉全方位展示</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆小王 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 欧美精品</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                            <article class="ad-item"><div class="post-card" data-ssp-slot-node></div></article>
+                                                                                                                            <article class="">
+                        <a  href="/archives/163345/" >
+                                                        <div class="post-card" id="post-card-163345" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261207/2026120710313467959.jpeg', '', document.querySelector('#post-card-163345'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">ST站双马尾福利姬 natsu067 开票大秀 用巨大玩具激情自慰 小穴喷尿淫水四溅 反差玩到极致</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆哥 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 必撸精品</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                            <article class="ad-item"><div class="post-card" data-ssp-slot-node></div></article>
+                                                                                                                            <article class="">
+                        <a  href="/archives/163332/" >
+                                                        <div class="post-card" id="post-card-163332" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120619024768423.jpeg', '', document.querySelector('#post-card-163332'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title"> 日本高分里番 个性认真的你与令人沉溺的身体 第一集 青梅竹马在熟悉的关系中 发掘出全新的校园激情 </h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆弟 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 成人动漫</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                            <article class="ad-item"><div class="post-card" data-ssp-slot-node></div></article>
+                                                                                                                            <article class="">
+                        <a  href="/archives/163336/" >
+                                                        <div class="post-card" id="post-card-163336" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120619295214720.jpeg', '', document.querySelector('#post-card-163336'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">推特约炮大神 17度 双飞小野菠菜两极品女神 兔女郎双女口交 共享肉棒打桩</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆弟 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 必撸精品</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                            <article class="ad-item"><div class="post-card" data-ssp-slot-node></div></article>
+                                                                                                                            <article class="">
+                        <a  href="/archives/163334/" >
+                                                        <div class="post-card" id="post-card-163334" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120619210947961.jpeg', '', document.querySelector('#post-card-163334'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">OnlyFans新加坡高颜值女神 meriolChan 震动棒自慰掰穴展示 白皙娇躯尽显妖娆诱惑</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆小王 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 必撸精品</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                            <article class="ad-item"><div class="post-card" data-ssp-slot-node></div></article>
+                                                                                                                            <article class="">
+                        <a  href="/archives/163321/" >
+                                                        <div class="post-card" id="post-card-163321" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120617250171673.jpeg', '', document.querySelector('#post-card-163321'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">糖心VLOG高人气御姐 姚漫川 紫色战袍叉开双腿 馒头穴一览无余 猛烈抽插到高潮</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆叔 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 必撸精品</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                            <article class="ad-item"><div class="post-card" data-ssp-slot-node></div></article>
+                                                                                                                            <article class="">
+                        <a  href="/archives/163318/" >
+                                                        <div class="post-card" id="post-card-163318" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120617001482955.jpeg', '', document.querySelector('#post-card-163318'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">极品双马尾高颜值美女 周莹莹 清纯外表摘下眼镜秒变小母狗 被大屌爆操骚穴一脸满足</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆叔 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 反差吃瓜</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                            <article class="ad-item"><div class="post-card" data-ssp-slot-node></div></article>
+                                                                                                                            <article class="">
+                        <a  href="/archives/163330/" >
+                                                        <div class="post-card" id="post-card-163330" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120618512760652.jpeg', '', document.querySelector('#post-card-163330'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">onlyfans人气网黄 lucymochi 健身房性爱真空诱惑 无套爆操骚穴 被大屌干浪叫连连</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆小王 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 必撸精品</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                                                                                    <article class="">
+                        <a  href="/archives/163308/" >
+                                                        <div class="post-card" id="post-card-163308" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120615434119781.jpeg', '', document.querySelector('#post-card-163308'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">PDing原创绿帽淫妻博主 MlikyWay1004 酒店多P 开放式狂欢多人轮番爆操</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆叔 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 必撸精品</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                                                                                    <article class="">
+                        <a  href="/archives/163329/" >
+                                                        <div class="post-card" id="post-card-163329" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120618353986728.jpeg', '', document.querySelector('#post-card-163329'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">韩国前女团成员 sunwall 自律名媛在健身房被金主粗暴玩弄 滚烫体液瞬间浸透皮肤 沦为金主的性爱玩物</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆小王 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 必撸精品</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                                                                                    <article class="">
+                        <a  href="/archives/163324/" >
+                                                        <div class="post-card" id="post-card-163324" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120618011617959.jpeg', '', document.querySelector('#post-card-163324'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">杏吧探花大神 母芭配 约啪身体柔韧性极佳的舞蹈练习生 解锁AV里才见过的高难度姿势</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆叔 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 探花精选</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                                                                                    <article class="">
+                        <a  href="/archives/163312/" >
+                                                        <div class="post-card" id="post-card-163312" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120616322354464.jpeg', '', document.querySelector('#post-card-163312'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">推特福利姬 冷风不冷 好利来工作服 跪在床上主动露出白虎逼 手指扣穴引诱被猛插嫩穴 </h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆小王 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 必撸精品</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                                                                                    <article class="">
+                        <a  href="/archives/163297/" >
+                                                        <div class="post-card" id="post-card-163297" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120612420222610.jpeg', '', document.querySelector('#post-card-163297'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">ST站极品高颜值御姐 qingyueyue 户外电梯楼道炮击双插 对着监控疯狂喷水！</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆叔 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 必撸精品</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                                                                                    <article class="">
+                        <a  href="/archives/163305/" >
+                                                        <div class="post-card" id="post-card-163305" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120615120575751.jpeg', '', document.querySelector('#post-card-163305'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">糖心VLOG新人萝莉 小春玲 电竞陪玩输了靠淫穴赔罪 丝足侍奉被猛操到痉挛高潮</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆叔 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 必撸精品</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                                                                                    <article class="">
+                        <a  href="/archives/163303/" >
+                                                        <div class="post-card" id="post-card-163303" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120614482411888.jpeg', '', document.querySelector('#post-card-163303'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">台湾极品人妻 露娜 肥美鲍鱼道具自慰 粉穴被震动棒疯狂抽插 爽到高潮湿淋淋</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆叔 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 必撸精品</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                                                                                    <article class="">
+                        <a  href="/archives/163293/" >
+                                                        <div class="post-card" id="post-card-163293" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261207/2026120711264787780.jpeg', '', document.querySelector('#post-card-163293'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">海角大神 奶子即正义 约操极品人妻 瞒着老公出来挨操 满屏都是乱晃的巨乳</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆叔 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 海角乱伦</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                                                                                    <article class="">
+                        <a  href="/archives/163238/" >
+                                                        <div class="post-card" id="post-card-163238" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261205/2026120520532071566.jpeg', '', document.querySelector('#post-card-163238'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">安徽高颜值网红 兔兔 给金主自拍视频泄密 露脸自慰掰逼发骚 让人根本移不开双眼</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆妹 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 网红明星</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                                                                                    <article class="">
+                        <a  href="/archives/163232/" >
+                                                        <div class="post-card" id="post-card-163232" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261205/2026120518300728328.png', '', document.querySelector('#post-card-163232'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">浙江师范大二学妹 陈思思 与炮友酒店开房 口交肉棒表情淫荡 骑乘打桩反差感十足</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆仔 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 校园爆料</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                                                                                    <article class="">
+                        <a  href="/archives/163239/" >
+                                                        <div class="post-card" id="post-card-163239" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261205/2026120520553823303.jpeg', '', document.querySelector('#post-card-163239'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">B站擦边博主 番茄u呜呜梅 寸止混剪PMV 皮鞭调教抽打贱狗 践踏肉棒踩头羞辱</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆妹 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 寸止挑战</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                                                                                    <article class="">
+                        <a  href="/archives/163185/" >
+                                                        <div class="post-card" id="post-card-163185" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261205/2026120513060666080.jpeg', '', document.querySelector('#post-card-163185'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">推特网黄博主 巧克力牛奶 和男友酒店性爱福利 扣穴肛塞揉奶女上位骑乘后入 全方位性爱展示</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆小王 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 必撸精品</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                                                                                    <article class="">
+                        <a  href="/archives/163322/" >
+                                                        <div class="post-card" id="post-card-163322" >
+                                                                                                            <div class="blog-background"></div>
+                                        <script type="text/javascript">
+                                            loadBannerDirect('https://pic.tukqxb.cn/upload_01/xiao/20261206/2026120617364598240.jpeg', '', document.querySelector('#post-card-163322'), '-1', 0, 0);
+                                        </script>
+                                                                                                    <div class="post-card-mask ">
+                                    <div class="post-card-container">
+                                                                                <h2 class="post-card-title">推特极品白虎淫妻 偷晴淫妻母狗 淫妻被两男3P 绿帽老公第一视角看老婆被当成肉便器使用</h2>
+                                                                                <div class="post-card-info">
+                                                                                            <span>51爆料爆弟 • </span>                                                <span>2026 年 12 月 07 日 • </span>
+                                                <span>今日爆料, 必撸精品</span>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                                                                                                    
+        
+<div class="page-nav">
+    <div class="page-jump" >
+        <form id="pageForm" method="get">
+            <span class="page-info"> 1/1392 </span>
+            <input type="number" id="pageNum">
+            <button id="submitBtn">跳转</button>
+        </form>
+    </div>
+    <ul class="page-navigator"><li class="active"><a href="/category/jrbl/">1</a></li><li><span></span></li><li><a href="/category/jrbl/1392/">1392</a></li><li class="next"><a href="/category/jrbl/2/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M439.1 297.4C451.6 309.9 451.6 330.2 439.1 342.7L279.1 502.7C266.6 515.2 246.3 515.2 233.8 502.7C221.3 490.2 221.3 469.9 233.8 457.4L371.2 320L233.9 182.6C221.4 170.1 221.4 149.8 233.9 137.3C246.4 124.8 266.7 124.8 279.2 137.3L439.2 297.3z"/></svg></a></li></ul></div>    </div>
+                    <!-- SSP广告接入 start -->
+        <div class="xqbj-component-ssp-horizontal-banner" data-ssp-container="ssp-home-bottom-banner" data-el-ignore></div>
+        <!-- SSP广告接入 end -->
+    	</div>
+</div>
+<div id="body-bottom">
+</div>
+<div id="fix-app-wrapper">
+    <div class="fix-close"></div>
+    <a class="fix-btn" rel="sponsored nofollow" href="https://a047.igsoecpww.cc">下载51爆料网</a>
+</div>
+
+
+    </div><!-- end #body -->
+</div><!-- end #wrap -->
+<script>
+window.IM_API_BASE_URL = "https://api1.dpjuiwzepj.com/api.php";
+(function () {
+    var tries = 0;
+    // ai edit: refresh im.js cache after replacing the business bundle
+    var src = "/usr/plugins/Im/assets/im/im.js?v=13";
+    function loadImBusiness() {
+        if (window.__TJ_51BL_IM_LOADED__) return;
+        if (window.jQuery && window.TJIM && window.$LocalStorage) {
+            window.__TJ_51BL_IM_LOADED__ = true;
+            var script = document.createElement('script');
+            script.src = src;
+            document.body.appendChild(script);
+            return;
+        }
+        if (++tries < 100) {
+            setTimeout(loadImBusiness, 100);
+        }
+    }
+    loadImBusiness();
+})();
+</script>
+<script src="/usr/plugins/Im/assets/js/mimi-im-sdk-v2.1.0.lite.min.js?v=4"></script>
+<script src="/usr/plugins/Im/assets/js/tjim.v1.0.4.min.js?v=5"></script>
+<!-- else0610 消息中心 end -->
+            <footer id="foot-menu">
+            <div class="container line-container"></div>
+            <div class="container">
+                <div class="foot-menu"><a href="/" target="_self" ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M341.8 72.6C329.5 61.2 310.5 61.2 298.3 72.6L74.3 280.6C64.7 289.6 61.5 303.5 66.3 315.7C71.1 327.9 82.8 336 96 336L112 336L112 512C112 547.3 140.7 576 176 576L464 576C499.3 576 528 547.3 528 512L528 336L544 336C557.2 336 569 327.9 573.8 315.7C578.6 303.5 575.4 289.5 565.8 280.6L341.8 72.6zM304 384L336 384C362.5 384 384 405.5 384 432L384 528L256 528L256 432C256 405.5 277.5 384 304 384z"/></svg><span>吃瓜首页</span></a><a href="https://a047.igsoecpww.cc" target="_blank"  rel="sponsored nofollow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M144 128C144 92.7 172.7 64 208 64L432 64C467.3 64 496 92.7 496 128L496 512C496 547.3 467.3 576 432 576L208 576C172.7 576 144 547.3 144 512L144 128zM208 128L208 432L432 432L432 128L208 128zM320 536C337.7 536 352 521.7 352 504C352 486.3 337.7 472 320 472C302.3 472 288 486.3 288 504C288 521.7 302.3 536 320 536z"/></svg><span>官方App</span></a><a href="/89087.html" target="_blank"  rel="sponsored nofollow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M496 96L144 96C117.5 96 96 117.5 96 144L96 496C96 522.5 117.5 544 144 544L496 544C522.5 544 544 522.5 544 496L544 144C544 117.5 522.5 96 496 96zM223 448.5C217.5 458.1 205.2 461.3 195.7 455.8C186.1 450.3 182.9 438 188.4 428.5L202.7 403.8C218.8 398.9 232 402.7 242.3 415.2L223 448.5zM361.9 394.6L180 394.6C169 394.6 160 385.6 160 374.6C160 363.6 169 354.6 180 354.6L231 354.6L296.4 241.4L275.9 206C270.4 196.4 273.7 184.2 283.2 178.7C292.8 173.2 305 176.5 310.5 186L319.4 201.4L328.3 186C333.8 176.4 346.1 173.2 355.6 178.7C365.2 184.2 368.4 196.5 362.9 206L277.1 354.6L339.2 354.6C359.4 354.6 370.7 378.3 361.9 394.6zM460 394.6L431 394.6L450.6 428.5C456.1 438.1 452.8 450.3 443.3 455.8C433.7 461.3 421.5 458 416 448.5C383.1 391.6 358.5 348.8 342 320.4C325.3 291.4 337.2 262.4 349.1 252.6C362.2 275.3 381.8 309.3 408 354.6L460 354.6C471 354.6 480 363.6 480 374.6C480 385.7 471 394.6 460 394.6z"/></svg><span>福利应用</span></a><a href="/qun.html" target="_blank"  rel="sponsored nofollow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M530.1 484.4C518.6 485.8 485.2 431.7 485.2 431.7C485.2 463 469.1 503.9 434.2 533.5C451 538.7 489 552.7 480 567.9C472.7 580.2 354.5 575.8 320.4 571.9C286.3 575.7 168.1 580.2 160.8 567.9C151.8 552.7 189.7 538.7 206.6 533.5C171.7 504 155.5 463.1 155.5 431.7C155.5 431.7 122.2 485.8 110.6 484.4C105.2 483.8 98.2 454.8 119.9 384.7C130.2 351.7 141.9 324.2 160 278.9C156.9 162 205.2 63.9 320.3 63.9C434 63.9 483.5 160 480.6 278.9C498.7 324.1 510.5 351.8 520.7 384.7C542.5 454.8 535.4 483.8 530 484.4z"/></svg><span>吃瓜QQ群</span></a></div>                <div class="footer-desc">
+                    <b>51爆料 - 吃瓜爆料每日大赛聚集地！</b>
+                    <p>51爆料是一个免费的吃瓜黑料新闻网站，欢迎分享给你的小伙伴们～<br><br>51爆料网永久地址 (需翻墙访问)<br> <a href="https://www.51baoliao01.com">51baoliao01.com</a></p>
+                </div><h3 class='footer-link'><a href="/swhz.html" target="_self"  rel="sponsored nofollow"><span>商务合作</span></a></h3><h3 class='footer-link'><a href="/archives.html" target="_self" ><span>往期内容</span></a></h3><h3 class='footer-link'><a href="/tgqg.html" target="_self" ><span>投稿方式</span></a></h3><h3 class='footer-link'><a href="/hjdl.html" target="_self" ><span>回家的路</span></a></h3><h3 class='footer-link'><a href="/89087.html" target="_self"  rel="sponsored nofollow"><span>福利应用</span></a></h3><h3 class='footer-link'><a href="/telegram.html" target="_self" ><span>官方群组</span></a></h3><div class="contact-link"><a href="/telegram.html" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M320 72C183 72 72 183 72 320C72 457 183 568 320 568C457 568 568 457 568 320C568 183 457 72 320 72zM435 240.7C431.3 279.9 415.1 375.1 406.9 419C403.4 437.6 396.6 443.8 390 444.4C375.6 445.7 364.7 434.9 350.7 425.7C328.9 411.4 316.5 402.5 295.4 388.5C270.9 372.4 286.8 363.5 300.7 349C304.4 345.2 367.8 287.5 369 282.3C369.2 281.6 369.3 279.2 367.8 277.9C366.3 276.6 364.2 277.1 362.7 277.4C360.5 277.9 325.6 300.9 258.1 346.5C248.2 353.3 239.2 356.6 231.2 356.4C222.3 356.2 205.3 351.4 192.6 347.3C177.1 342.3 164.7 339.6 165.8 331C166.4 326.5 172.5 322 184.2 317.3C256.5 285.8 304.7 265 328.8 255C397.7 226.4 412 221.4 421.3 221.2C423.4 221.2 427.9 221.7 430.9 224.1C432.9 225.8 434.1 228.2 434.4 230.8C434.9 234 435 237.3 434.8 240.6z"/></svg></a><a href="/twitter.html" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M160 96C124.7 96 96 124.7 96 160L96 480C96 515.3 124.7 544 160 544L480 544C515.3 544 544 515.3 544 480L544 160C544 124.7 515.3 96 480 96L160 96zM457.1 180L353.3 298.6L475.4 460L379.8 460L305 362.1L219.3 460L171.8 460L282.8 333.1L165.7 180L263.7 180L331.4 269.5L409.6 180L457.1 180zM419.3 431.6L249.4 206.9L221.1 206.9L392.9 431.6L419.3 431.6z"/></svg></a><a href="/github.html" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M237.9 461.4C237.9 463.4 235.6 465 232.7 465C229.4 465.3 227.1 463.7 227.1 461.4C227.1 459.4 229.4 457.8 232.3 457.8C235.3 457.5 237.9 459.1 237.9 461.4zM206.8 456.9C206.1 458.9 208.1 461.2 211.1 461.8C213.7 462.8 216.7 461.8 217.3 459.8C217.9 457.8 216 455.5 213 454.6C210.4 453.9 207.5 454.9 206.8 456.9zM251 455.2C248.1 455.9 246.1 457.8 246.4 460.1C246.7 462.1 249.3 463.4 252.3 462.7C255.2 462 257.2 460.1 256.9 458.1C256.6 456.2 253.9 454.9 251 455.2zM316.8 72C178.1 72 72 177.3 72 316C72 426.9 141.8 521.8 241.5 555.2C254.3 557.5 258.8 549.6 258.8 543.1C258.8 536.9 258.5 502.7 258.5 481.7C258.5 481.7 188.5 496.7 173.8 451.9C173.8 451.9 162.4 422.8 146 415.3C146 415.3 123.1 399.6 147.6 399.9C147.6 399.9 172.5 401.9 186.2 425.7C208.1 464.3 244.8 453.2 259.1 446.6C261.4 430.6 267.9 419.5 275.1 412.9C219.2 406.7 162.8 398.6 162.8 302.4C162.8 274.9 170.4 261.1 186.4 243.5C183.8 237 175.3 210.2 189 175.6C209.9 169.1 258 202.6 258 202.6C278 197 299.5 194.1 320.8 194.1C342.1 194.1 363.6 197 383.6 202.6C383.6 202.6 431.7 169 452.6 175.6C466.3 210.3 457.8 237 455.2 243.5C471.2 261.2 481 275 481 302.4C481 398.9 422.1 406.6 366.2 412.9C375.4 420.8 383.2 435.8 383.2 459.3C383.2 493 382.9 534.7 382.9 542.9C382.9 549.4 387.5 557.3 400.2 555C500.2 521.8 568 426.9 568 316C568 177.3 455.5 72 316.8 72zM169.2 416.9C167.9 417.9 168.2 420.2 169.9 422.1C171.5 423.7 173.8 424.4 175.1 423.1C176.4 422.1 176.1 419.8 174.4 417.9C172.8 416.3 170.5 415.6 169.2 416.9zM158.4 408.8C157.7 410.1 158.7 411.7 160.7 412.7C162.3 413.7 164.3 413.4 165 412C165.7 410.7 164.7 409.1 162.7 408.1C160.7 407.5 159.1 407.8 158.4 408.8zM190.8 444.4C189.2 445.7 189.8 448.7 192.1 450.6C194.4 452.9 197.3 453.2 198.6 451.6C199.9 450.3 199.3 447.3 197.3 445.4C195.1 443.1 192.1 442.8 190.8 444.4zM179.4 429.7C177.8 430.7 177.8 433.3 179.4 435.6C181 437.9 183.7 438.9 185 437.9C186.6 436.6 186.6 434 185 431.7C183.6 429.4 181 428.4 179.4 429.7z"/></svg></a><a href="mailto:51bl.fun@pm.me" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="currentColor" d="M112 128C85.5 128 64 149.5 64 176C64 191.1 71.1 205.3 83.2 214.4L291.2 370.4C308.3 383.2 331.7 383.2 348.8 370.4L556.8 214.4C568.9 205.3 576 191.1 576 176C576 149.5 554.5 128 528 128L112 128zM64 260L64 448C64 483.3 92.7 512 128 512L512 512C547.3 512 576 483.3 576 448L576 260L377.6 408.8C343.5 434.4 296.5 434.4 262.4 408.8L64 260z"/></svg></a></div></div></footer><footer id="footer" role="contentinfo">
+                <div class="protocol">
+                            <a href="/about-us.html">关于我们</a>
+                            <a href="/user-agreement.html">用户协议</a>
+                            <a href="/privacy-policy.html">隐私政策</a>
+                            <a href="/dmca.html">DMCA</a>
+                            <a href="/2257a.html">2257合规声明</a>
+                            <a href=""></a>
+                    </div>
+        <div class="container"  data-index="394">
+        Copyright &copy; 2026 <a href="https://www.51baoliao01.com/">51爆料网</a>| 吃瓜爆料聚集地<br>All Rights Reserved. Powered by <a href="https://www.51baoliao01.com/">51baoliao01.com</a>    </div>
+</footer>
+
+
+
+<script src="/usr/themes/Mirages/js/7.10.0/mirages.main.min.js?v=3" type="text/javascript"></script>
+<!-- AI EDIT -->
+<!-- ai edit: 强制刷新本次调整的轮播脚本。 -->
+<script src="/usr/themes/Mirages/js/7.10.0/carousel.js?v=2026111801" type="text/javascript"></script>
+<script src="/usr/themes/Mirages/js/7.10.0/index.js?v=33" type="text/javascript"></script>
+<script type="text/javascript">Mirages.highlightCodeBlock();</script>
+
+
+<!--<script type="text/javascript">pangu.spacingElementByClassName('container');</script>-->
+<script type="text/javascript">Waves.init();</script>
+
+<script type="text/javascript">
+    (function ($) {
+                // ai edit: 文章页评论由 VirtualList/UserComment 接管，避免原生评论提交提示与后端提示叠加。
+        var isVirtualCommentPostPage = function () {
+            return !!document.getElementById('post');
+        };
+        if (!isVirtualCommentPostPage() && typeof registCommentEvent === 'function') {
+            registCommentEvent();
+        }
+                                Mirages.setupPage();
+            })(jQuery);
+    </script>
+<script>$(function (){const _0x5069d4=_0x4830;function _0x253e(){const _0x53b050=['data-xkrkllgl','data:image/','img[data-xuid=','10345587knJDtu','then','61604vDuSNP','data','split','xuid','5199333NFunPu','img[data-xkrkllgl]','arraybuffer','pop','33847168cwMjQt','src','7059252mhYjFi','xkrkllgl','418240kDfwJd','1605765IZqtsf','22MXKDTH','each'];_0x253e=function(){return _0x53b050;};return _0x253e();}function _0x4830(_0x53688d,_0x55007a){const _0x253ea2=_0x253e();return _0x4830=function(_0x483036,_0x53d6dd){_0x483036=_0x483036-0x14d;let _0x3d0e99=_0x253ea2[_0x483036];return _0x3d0e99;},_0x4830(_0x53688d,_0x55007a);}(function(_0x197a8a,_0xdda120){const _0xa6f3f1=_0x4830,_0x25b9fa=_0x197a8a();while(!![]){try{const _0x3f9f52=parseInt(_0xa6f3f1(0x157))/0x1*(parseInt(_0xa6f3f1(0x150))/0x2)+-parseInt(_0xa6f3f1(0x15b))/0x3+parseInt(_0xa6f3f1(0x14e))/0x4+parseInt(_0xa6f3f1(0x14f))/0x5+-parseInt(_0xa6f3f1(0x161))/0x6+-parseInt(_0xa6f3f1(0x155))/0x7+parseInt(_0xa6f3f1(0x15f))/0x8;if(_0x3f9f52===_0xdda120)break;else _0x25b9fa['push'](_0x25b9fa['shift']());}catch(_0x347250){_0x25b9fa['push'](_0x25b9fa['shift']());}}}(_0x253e,0xe71e3),$(_0x5069d4(0x15c))[_0x5069d4(0x151)](function(_0xeeffb,_0x29ca9d){const _0x140dd7=_0x5069d4;let _0x56f1c0=$(_0x29ca9d),_0x1075ac=_0x56f1c0[_0x140dd7(0x158)](_0x140dd7(0x14d)),_0x188d8e=_0x56f1c0[_0x140dd7(0x158)](_0x140dd7(0x15a));$['ajax'](_0x1075ac,{'xhrFields':{'responseType':_0x140dd7(0x15d)}})['then'](_0x1c81e5=>{const _0x577cbe=_0x140dd7;ab2b64(_0x1c81e5)[_0x577cbe(0x156)](_0xed486b=>{const _0x12cfc8=_0x577cbe;let _0xebf647=_0x1075ac[_0x12cfc8(0x159)]('.'),_0x37ee8d=_0xebf647[_0x12cfc8(0x15e)](),_0x4427f0=decryptImage(_0xed486b),_0x25099b=_0x12cfc8(0x153)+_0x37ee8d+';base64,'+_0x4427f0,_0x4bcf67=$(_0x12cfc8(0x154)+_0x188d8e+']');_0x4bcf67['attr'](_0x12cfc8(0x160),_0x25099b)['remove'](_0x12cfc8(0x152));});});}));})</script>
+    <script type="text/javascript" src="/usr/themes/Mirages/js/7.10.0/swiper-bundle.min.js?v=1"></script>
+<script src="/usr/themes/Mirages/js/layui/layui.js"></script>
+<script type="text/javascript" src="/usr/plugins/ai/common/parsley.js"></script>
+<script type="text/javascript" src="/usr/plugins/ai/common/clipboard.min.js"></script>
+<script type="text/javascript" src="/usr/plugins/ai/common/vue.prod.js"></script>
+<script type="text/javascript" src="/usr/plugins/ai/common/vant.min.js"></script>
+<!-- ai edit: 同步前端新版图片库。 -->
+<script type="text/javascript" defer src="/usr/plugins/ai/common/image.20260416.js"></script>
+<script type="text/javascript" src="/usr/plugins/ai/common/axios.min.js" ></script>
+<script type="text/javascript" src="/usr/plugins/ai/common/index-ai.js?v=13" module=""></script>
+<script type="text/javascript" src="/usr/plugins/ai/common/popup.js"></script>
+<script type="text/javascript" src="/usr/plugins/ai/common/index.js?v=2"></script>
+<script type="text/javascript" src="/usr/plugins/ai/js/index.js?v=6"></script>
+<!-- ai edit: 升级退出登录脚本版本，避免 CDN 命中旧实现。 -->
+<script type="text/javascript" src="/usr/plugins/ai/js/user.js?v=11"></script>
+<script>
+    Array.prototype.random = function (){
+        let index = parseInt((Math.random() * 1000) % this.length),  result = undefined, ary = []
+        for (let i = this.length - 1; i >= 0; i--) {
+            let v = this.pop();
+            i !== index ? ary.push(v) : (result = v)
+        }
+        for (let i = 0 , len = ary.length; i < len; i++) {
+            this.push(ary.pop())
+        }
+        return result;
+    };
+</script>
+<style>
+    .post-content .content-file .content-file-icon{
+        display: none !important;
+    }
+    @media(max-width: 767px) {
+        .post-content .content-file{
+            padding: 0 1rem !important;
+        }
+        #nav .menu {
+            margin-top: 1.25rem
+        }
+        .navbar-nav .category-list .category-list {
+            background-color: transparent;
+        }
+        .navbar-nav .category-list ul.list {
+            display: block !important;
+        }
+        #nav .menu .category-list ul.list li {
+            font-weight: 400;
+            padding: 0;
+            display: block;
+            width: auto;
+        }
+        #nav .menu .category-list ul.list li:nth-child(even),
+        #nav .menu .category-list ul.list li:nth-child(odd) {
+            padding-right: unset;
+            padding-left: unset;
+        }
+        #nav .menu .category-list ul.list li > a {
+            background-color: transparent;
+            border-radius: unset;
+            padding: 0.375rem 1.75rem;
+            position: relative;
+            line-height: 2.25rem;
+            display: block;
+            font-size: 1.25rem;
+            text-align: center;
+            font-weight: 400;
+        }
+        body #nav .menu .category-list ul.list li > a {
+            background: transparent;
+        }
+        body #nav .menu .category-list {
+            background: transparent;
+        }
+        body.theme-dark #nav .menu li a {
+            color: #ccc !important;
+        }
+        body.theme-white #nav .menu li a {
+            color: #333 !important;
+            font-weight: 400 !important;
+        }
+        #nav .author {
+            padding-top: 1.25rem;
+            padding-bottom: 1.25rem;
+        }
+        #comment-form .comment-input[name=url],
+        #comment-form .comment-input[name=mail]{
+            display: none !important;
+        }
+    }
+</style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4Z1QLF83R3"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-4Z1QLF83R3');
+</script>
+
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js', 'ym');
+
+    ym(102679122, 'init', {webvisor:true, clickmap:true, accurateTrackBounce:true, trackLinks:true});
+</script>
+
+<!-- /Yandex.Metrika counter -->
+
+
+<!-- 广告小气泡 start -->
+<script>
+window.WebTrackingConfig = {
+  init: {
+    recommendation: {
+      mode: 'live',
+      feedbackEnabled: true,
+      timeoutMs: 5000,
+      endpoints: {
+        getAds: 'https://api.smartxreco.com/api/v1/ads'
+      }
+    }
+  },
+  onReady: async function (sdk) {
+    const ads = await sdk.call('getAds', { slotId: 'list_feed', count: 1 });
+    if (!ads || !ads.ok || !ads.items.length) return;
+
+    await sdk.call('renderAdBubble', ads, {
+      enabled: true,
+    //   launcherImageUrl: 'https://api.smartxreco.com/frontend/x11.jpg'
+    });
+  }
+};
+</script>
+<script async
+  src="https://api.smartxreco.com/sdk/auto-loader.js"
+  data-app-id="TJ-019"
+  data-env="prod"
+  data-endpoint="https://api.smartxreco.com/api/v1/events/report">
+</script>
+<style>
+    div[data-sdk-ad-bubble]{
+        bottom: 5rem !important;
+    }
+    @media (max-width: 767px) {
+        div[data-sdk-ad-bubble]{
+            bottom: 13rem !important;
+        }
+    }
+</style>
+<!-- 广告小气泡 end -->
+    <script defer src="https://api.znigddzwz.cc/sdk/v1/sites/51baoliao/wj-tracker.js"></script>
+    <script defer src="/usr/themes/clipboard-2.0.js" type="text/javascript"></script>
+    <script type="text/javascript" defer src="/usr/themes/Mirages/js/7.10.0/fp.min.js"></script>
+        <script defer src="/usr/plugins/Common/ssp-video-request.js?v=c0522d67"></script>
+    <script type="text/javascript" defer  src="/usr/plugins/Common/web-sdk-v1.2.1.js?v=540056e"></script>
+    <script type="text/javascript">
+        // 初始化
+        window.tjDataLayer = window.tjDataLayer || [];
+        function tjtag(){ tjDataLayer.push(arguments); }
+        tjtag('config', {
+            apiEndpoint: 'https://ads.zyudkkup.com/api/eventTracking/report.json',
+            channel: '',
+            appid: "TJ-019",
+            uid: window.localStorage.getItem('_ym_uid')?.replace(/"/g, '') ?? 0,
+            vip: 0,
+            start: new Date().getTime(),
+            batchEnabled: true,                  // 批量上报(true:开启, false:关闭)
+            batchSize: 20,                       // 队列触发(最大条数)
+            batchInterval: 5000,                 // 队列触发(自动清理)
+            routers: [{"router":"/","page_key":"home","page_name":"首页"},{"router":"/search","page_key":"search","page_name":"搜索"},{"router":"/tag","page_key":"tag","page_name":"标签"},{"router":"/tags","page_key":"tags","page_name":"标签页"},{"router":"/author","page_key":"author","page_name":"作者"},{"router":"/archives","page_key":"archives","page_name":"文章"},{"router":"/page","page_key":"page","page_name":"独立页"},{"router":"/category/jrbl","page_key":"jrbl","page_name":"今日爆料"},{"router":"/category/bljp","page_key":"bljp","page_name":"必撸精品"},{"router":"/category/rmdg","page_key":"rmdg","page_name":"热搜爆料"},{"router":"/category/rmdj","page_key":"rmdj","page_name":"AI短剧"},{"router":"/category/xsxy","page_key":"xsxy","page_name":"校园爆料"},{"router":"/category/hjll","page_key":"hjll","page_name":"海角乱伦"},{"router":"/category/mrds","page_key":"mrds","page_name":"每日大赛"},{"router":"/category/thjp","page_key":"thjp","page_name":"探花精选"},{"router":"/category/mxhl","page_key":"mxhl","page_name":"网红明星"},{"router":"/category/fccg","page_key":"fccg","page_name":"反差吃瓜"},{"router":"/category/cgxw","page_key":"cgxw","page_name":"吃瓜猎奇"},{"router":"/category/dmwm","page_key":"dmwm","page_name":"成人动漫"},{"router":"/category/dyfjx","page_key":"dyfjx","page_name":"混剪PMV"},{"router":"/category/cztz","page_key":"cztz","page_name":"寸止挑战"},{"router":"/category/wmav","page_key":"wmav","page_name":"无码AV"},{"router":"/category/omjp","page_key":"omjp","page_name":"欧美精品"},{"router":"/category/yctg","page_key":"yctg","page_name":"原创投稿"},{"router":"/category/bkdg","page_key":"bkdg","page_name":"吃瓜榜单"},{"router":"/hjdl","page_key":"page","page_name":"独立页"},{"router":"/160459","page_key":"page","page_name":"独立页"},{"router":"/swhz","page_key":"page","page_name":"独立页"},{"router":"/miguo","page_key":"page","page_name":"独立页"},{"router":"/51hailiao","page_key":"page","page_name":"独立页"},{"router":"/fuli","page_key":"page","page_name":"独立页"},{"router":"/tgqg","page_key":"page","page_name":"独立页"},{"router":"/yczm","page_key":"page","page_name":"独立页"},{"router":"/156902","page_key":"page","page_name":"独立页"},{"router":"/qun","page_key":"page","page_name":"独立页"},{"router":"/telegram","page_key":"page","page_name":"独立页"},{"router":"/archives","page_key":"page","page_name":"独立页"}],
+        encryptedConfig: {
+            // SSP source 6bfeead: use its configuration when the dynamic value is empty.
+           encryptedData:  'lcU2jSR1Ps6wyqMdICZ1bqfi9PPt+/Ja29bVlTtSUWjFbeGJLSsYadQZSR3zE+E/9lxpYwoQrsfQb1SLwYAihy0gKpBubbA6qXMUeax+WADwYPLKOIJox0JVC3rK+qx1RkaJ04CLhZ0pHjLEB1PjSbMaE0/ZG3wCota9K6VYcxwZyaZBn7eVChZ41e9+40gvHdV52nQ+rN0TWu9zr0n0+OP+LfAru/OngO3n1veT2fpmZy91435mRcIBltnrrejhnDLAQFtrydEwoQ/BZzguH/1JyMWi/HpkPatd9q6ryJ80XTgAlSEZF+3xhPxpGOJ5f8A9sIyxw4Edia+PWeXvFrlrzDLD8GQZaunz510rCNo33iuYmg3D9SYsymkKXoyoe9bCGG61WhWlXbsttOg5msVtNxY2ugguIOzR8TvyYwDaDW8XCEgz/saH43lMj1IFEAuWUJnVtMmP8tWm3av15onE8vcIYKTF+3JxT4vwzQnEEM3Jc8OWFzyrfXJdgjISDMbyTROdju9iagn+e1SvjMLOvTSblM5Xd4ABgKYYr5qfKYWq7YnKz/oeuSwjJumAMpOgm1Tnx39bA1zyQBuymsx2Q56wGfGHqP42CopQNGW5z9++n/QhwYMHS6a61xQv/hhCgSUi+Z/bjyuISrX0c8OgPOiV2WsD1DU+t0c8WfAvKWG/VQRZWuIS1QfizcBME8J6Vk3tW+Tnn/O/Q6Jb4S2BtS30CmKUmi4weYBBP30pqrkaLUbWTtwTpqSFTg1zsp0Tohmr7xSiddMeUH1UNKoLdgb/MnMz30IevaHFNT6wEIcapqwBiPx7LbEKrtEaylz5XVOdEI1VT9A/CpCAZJdekFJQpAeQsBdzNqEzqCr0rPVlVNQsbLIzz8MPEEseva+52un6QOGQAGsXwo/ba8L5cxdWMTsrvQK3RwJ7dfcElBOe+y8X8J8VsVn4mTv7wesSi/j6aY7H/w0iiwa4QJ5ZUUrYplkdnF4130gOhRSFmZw+fKsy8ZqLYU9ln9+crwy8TzsMOILlzaYX9BZln2Ro81fRk/DD7O01OONjTQLpyifl4WVhL6vMZeqtNYDimf4a20sGkZ8wU+g8r7GF2iVFAkrCeu7nWDU0GP/dqSE3vz792ykNhiHXi50gIaBX2PbXrKR6N76x5E8gTyFj6zvEiGan98NaFLU4JWRghaBprhfdTs2xCx9ONGk0WUNowF3FKRfuQk1yCHFSddVfcHy+LnDfwqO0Lras87CBl8HrsTprKXGtZop2sa3PEsj8x86Taqg9iQFe52/yCz6GUXIGqNY4It8/S2inKyTvDpwcodNvytEUnBeWRCmRDWVIewNrTuF3YrP8GDR/y5Wl8l+947dz9cAQPGFtfKzjYvr+Rse8PJo1OqJLiKZKMMNxswSCMMdQMgkhh9jD3faM+M4sNBd0DN+yFG90KtGFDCfqg7K3wC/yWvrqabLtW0hw3XrYL4wUaUR5xHbPLrVqd/8b58n5ZI6WOGAty8c1G/88+AzwIRImU0jLFvUp5/SWUV6VZwGouPS0FegD08iQA+s1uRL8l2nD17GC2ow/fmAyajYuUS7Ik8UNdzP6Mj6Q6HZaULueLfVkK5suv6uftPjYa0ok4/SgxtSIOxFSl4+9meyON4hiaLLdNuS1vfYdZYa3gyUuHMzclm5J2y0YWWAiwU/vzTysvNwDR+N/EklljQmJI1ElT0ojhZFfiWZ/rjRe0BinbyF22vxHvZNqADOJ1HpcxcaGlvGkWAg8Fcf1ovL30Qpeb2HgRZLMGRaSOnwG+qeyHn/HP/r4aSXSb3/gNzWECMu74FaMMgPfiJ/ngw4f2Ph7nzrA5C5/Csq5dbHi0zP8MVa2fBBPpOcwySNqTD2M3PiNnEum21FIwy2QfAXEc6IV7on8Z9fa52pwAWX6hFzVrYTHpnESAYulU1E' || "rccYPBDS/T8zligCqWLNLL9szUwvimdyx2BTuh5ri7oOvofbCLzv9Z+QzLI/h1SKTlpVPN5zO/cCqJaALd3WvH/PoQUXOrNacZnjiFWgUx422rqnnx9GYcM7gYYDzvUxA3vd1jfUbRcnbk7FgcY9Ele8YpJCEACPGmYCB8Zs19zPvDBLJQSSPMlCxA8brAYdjMnSNWMrnHPuSbJjqw1VQuBgyu4XqchLwmndWHSt1d9BdbrlsFbrc5J/2NoL6sIQDtrx44IFWpyL8U4+73Abrs5CPjGGcs93H7/+avutnRzfiLNq1n5dsvKYjnyDErExiH/uwjqxstrCH+IZcPo1jdM0zC4CtfgUbQ+GkctoJ3c7sKTtrz6C+d8PedWd/Q4dFJrsFrnQZG9fl7rzV7hiDi3GHpRTXDES19PGSrF7lgtNX9Q2rXKfa7cNs38qV1WEKkwEZ+5HVjudHq8v4nKCZpdGXtaG4yaAxolCDCGsA082bdYTk8z3jjIjzlvmZpNKAZBo+hFO4gKOnfrBekdtAp8T8YCkO2j+/6IdBNahDfi05EWet0hailVt/+TCJvL1/D3x+SdiMoYT+4F+VS73vfADhykKafzYTMDKgtqL9i9N/eu/RdPAlqSYcDm7k1TGNlkmycl072N9U1ZOqiq8uzKS3e/fDGZ4ZHZZvYZFeJJDHkzixtIh31FzU2Pyz21iPzpYC96z3nBtRcC1z5LibrAGBEWNdMHTFQjgy7Icy7e4JIJgAf7jYv3SYFRlmN6oUGvJsyS+2Q6WCeURQITlZ8FCiik5OzDOJR3Jo0zcQhBOPSUe9VRi8jfKsjClsYA+vIT/qWmk8dwIVMvj8wUWw63JpqckLmOnNdx6LerqOYlq/1SQaHZCeLzCGsM1AabnQ7BkvZclDbw9oqPvsJM80Tzf7Aiw9Zt+q0alKLsHxtg6/zeDyaIEO88II5/BvEPbH59JQMp9r9Y5Qz1xfxktyTjELpFgza4yOdCXilPNX6u+7PVCKQS+3OkRlIDhJ3t1bCUN88rxCuw1NsJg0iNmY8uZ5pLKdqBMJAExuroDZ+phW5kiGi+wtDr94+pRjmQosBrL1DNyxoLJ++DiTUN4HifcOLGGvGyeiMsetnQbqt3wiHBQj2Ds2+NTjca2bcBlhGSdqt5VnjrWufSr5vazimhKXj0dj57x71Er5f/1G2aJ707rGuhDI19z2Wa0cCZL19K6KeGZwTnBxdLJgZ1eS1MNevleVIvC7cVUGSZvYGZCFH9WBcrVo3N1M1gjnraegiqXD5gVWtAS2U/DoxmZTRCl11GaDdcYUSk73+FAx84XGwjERqEBBosh8GU77V2ZE8rLKV0v6d4R3Si8j0aAZT4y/yNk72zBFz9VTMBwUP604ylflXaUUivP22KXgYjxGIIwmS0Gsk/0X/G7eGsSJNXZs9CrOqB65H1euz/yawRLHRXRUkZ4XyVFsWBm5ESnWV+mvtTut+agZH+JUj433tmBFzfwyt47NkceSpKO15ivvBqQh5gd4Angwyav1Gw5xoFo6j8Mh1dNjjeYtlQNl793c6jHOiE4eLtXVcHtAV7hbIvMvQzX9CwQ828yZi0EfrZ8nUT3RrqtBXEaXMI8TLZEjULuCBiloGfJVueFXe4YsZyT5FE8YSvaHdlTxLl5mTPim7JJlFAxXed3ZAOx6rw936bm8IBA7rdd3iVLVG0BBgeTzShOHZt8Kcpwd9W9l3vjEgdqivfoDnrHvbQcRznbqR6HJhM7GTiN8h2rjSqlOaBxuyC7PCdx+ZiGwjKDOBlURP0f/kEfnvACGLKQU10O6bQ2qJfKjvB3ETJXNP4FayZmc3wL6C5WUosBz+1p8lpoWuEnRniWlmPekQjZVEnoFGmuDoEXKVcc5/Ebnqf/x7ZYZFMvN5C3XgknY2vVgxPxMaojxpQEWptlqsMef8KbiMJTUeNeraoZYrMN86mZFQ"            },
+            sspConfig: {
+                                urlPlaceholders: {"share\u002ecg":"360b5.ocvnxjvys.cc","share\u002egd":"aba3b.ijmlyrmt.cc","share\u002eks":"f347.fok1rgz.com","share\u002eqq":"9ad237.lujtwis.com","share\u002eqy":"b1734.qgexgkjk.cc","share\u002eyy":"0f8a.hnftqmsex.cc","share\u002eant":"979381.xwgrgjfgk.cc","share\u002echg":"6ec.ertnlpba.cc","share\u002edsp":"3ffef.qqjdrlvd.cc","share\u002eflj":"3b5.gectab.com","share\u002egtv":"d6a.vnvhrcqkj.cc","share\u002ehls":"62a9.vizbydih.cc","share\u002ehlw":"hlwi23.com","share\u002emod":"642e.kmnnzmd.top","share\u002endd":"9a751.dfsvcedr.cc","share\u002esgp":"360ef.byrsxput.cc","share\u002esir":"6909f.eohdbxs.cc","share\u002ettt":"32ed0.blgoilbx.cc","share\u002ewmq":"ab8.juhatpa.cc","share\u002exlp":"21dc0.vmodrrcz.cc","share\u002ezpc":"c0da.ixgklwa.cc","share\u002e17se":"350e8.yhzamkcvm.cc","share\u002e18se":"1e356.bestebft.cc","share\u002e51ll":"fcc.diwjvsom.cc","share\u002e51mh":"643.eqtgiamq.cc","share\u002e7dsn":"31b.kfkfnma.cc","share\u002e91av":"60659.ijrwuwqx.cc","share\u002eaiss":"8f5.xgzqwcav.cc","share\u002eawjm":"e2e.vuzpxsn.cc","share\u002eawjq":"19a1c.gyriqiwrq.cc","share\u002eawtb":"1024cg44.com","share\u002ecg91":"www.khxnyzvja.cc","share\u002echxq":"f836.gdgukufb.xyz","share\u002ecrks":"7ec7.ddrvlhzx.cc","share\u002edypj":"2ea.pkfrbkv.xyz","share\u002efans":"1993f50f.jjizrr.com","share\u002eggsb":"b100.vaowujej.com","share\u002ehdsq":"b4d7.gvjrnk.net","share\u002ehjgj":"b03.xcgpyaol.com","share\u002ehltt":"657.jaedlj.com","share\u002ehsxs":"40de.wspyqxe.cc","share\u002embjd":"5472.olfefsywe.cc","share\u002emddh":"4e42.naoyzfym.cc","share\u002emrds":"d1e7.gowwujhm.top","share\u002epili":"1d6.kdhwwcgk.com","share\u002epolo":"36de42.fmdpj.net","share\u002epzsp":"phsp.cc","share\u002esex8":"63bd4.ptcgxmy.biz","share\u002esoul":"901f0.tlxcudt.cc","share\u002esxdh":"b1a8.mewvxudw.cc","share\u002etaqu":"b5.rtlzhe.com","share\u002ewwtt":"9f3a9.wotbidsm.cc","share\u002ezydh":"2553d.fbyfneib.cc","share\u002e50ash":"8fc0f.qcucvcuyr.cc","share\u002e51hub":"40e.gkxeslbak.cc","share\u002e91xdh":"91x.app","share\u002e91xfl":"0f2.pwivxrepc.cc","share\u002eblued":"52d.ulbjbeipc.cc","share\u002ecg_bb":"0b1de.hrcnhuks.cc","share\u002edymax":"14c.xxfvblqxl.cc","share\u002ehlapp":"629.qvzoqoycu.cc","share\u002elldpj":"102.fzgponbdz.com","share\u002epzhan":"9c1e.cenozmte.cc","share\u002esfktv":"91f5.txq1zut.com","share\u002etksex":"40a.cgtyponp.com","share\u002exporn":"xporn.sex","share\u002e17year":"b46.mihtezx.com","share\u002e18sedh":"jbvns.jfictfa.cc","share\u002e51crpj":"4366.slxqvxqd.com","share\u002e91dypj":"cfb.tmazvjft.cc","share\u002eaikjzz":"zvpxyyql.cc","share\u002eawjqpc":"bd629154.4766c0449.net","share\u002ebgw_zz":"baogua63.com","share\u002ecgwang":"cggw3.com","share\u002ecgwuai":"ktjutoql.cc","share\u002echgweb":"www.jgypyovhh.cc","share\u002edy2025":"53659.pqdmscstc.cc","share\u002ehlwapp":"a85.ngazdwbw.cc","share\u002ehlwweb":"815lr.wajczxym.cc","share\u002ehz-yhy":"85a4.pprnxhd.com","share\u002ejisedh":"288.anxghfi.xyz","share\u002eold_dh":"unqhv.vuxxjmlc.xyz","share\u002etastea":"2e848.hreuozhf.com","share\u002etianya":"6f0.iezylbb.cc","share\u002etiktok":"c23d.avongdnim.cc","share\u002exlpweb":"daeb.qwmahq.com","share\u002exvideo":"f7bc7.gxgjadf.cc","share\u002e51bg_zz":"51bgu15.com","share\u002e51lieqi":"a060e.dbwikneur.cc","share\u002e818_sns":"www.ryvyfxmwv.cc","share\u002e91nt-zl":"970.sccorpft.cc","share\u002e91nt_zz":"91nt65.com","share\u002e91paofu":"03f24.hzqklic.cc","share\u002eanxindh":"aabb7.thnyhnln.org","share\u002ebdy_web":"85wty.dwolopjx.cc","share\u002ebgw_zl1":"30d4.dfyuoylq.cc","share\u002ecgw_app":"48b0.aekpfpoeh.cc","share\u002ecgw_web":"680it.yrswyfyj.cc","share\u002ehaijiao":"de49.jtbdtvwis.cc","share\u002ehlbdyzh":"www.afonfyov.cc","share\u002ehlj_sns":"www.sowxuuoyr.cc","share\u002ehz-51kb":"3896.mpeyynz.com","share\u002ehz-51kp":"ca5.lfkgskrf.cc","share\u002ehz-51sb":"2ba09.bpvpvwt.cc","share\u002ehz-51tl":"c7062.upjkpojk.cc","share\u002ehz-dydx":"8fe.nezczev.cc","share\u002ehz-pzpj":"42daa.pfyrjudwv.cc","share\u002elao9tea":"bba.tqayawzv.com","share\u002elms_app":"fe529.jqgxnqq.cc","share\u002emeituan":"ea5.fjqwbwj.cc","share\u002epdl_app":"685.iblciwvwe.com","share\u002eqbz_zl1":"79116.dwirnse.cc","share\u002etj_ggsb":"e8c9.cghhqca.cc","share\u002ewj-ycsq":"e50.tlipdapo.cc","share\u002exhs_app":"6f9.iejznmf.cc","share\u002eymcg-zl":"37fc.mcehvlvo.cc","share\u002eymcg-zz":"ymcg04.com","share\u002eyms_app":"ab3.mgihsnkn.com","share\u002e17cg_web":"cb7.ihnniqpj.cc","share\u002e18mh_web":"2606.otovvsyg.cc","share\u002e51bg_zl1":"5898c.jptphaod.cc","share\u002e51bl_app":"a047.igsoecpww.cc","share\u002e51bl_web":"www.fdwcbojla.cc","share\u002e51bl_zl1":"xmbit.aownywqhy.cc","share\u002e51cg_zl1":"klqzs.wsqeahjcy.cc","share\u002e51cg_zl2":"gydm6.myjgezsgj.cc","share\u002e51ds_zl1":"a02.mnehczeaw.cc","share\u002e51hl_zl1":"a0e10.zicwaiwtm.cc","share\u002e51sp_sns":"jhxpvqcsy.cc","share\u002e51sp_zl1":"bye45.oxzlknfug.cc","share\u002e51sq_app":"bff9e7.dwkbil.com","share\u002e91bl_app":"20b7.xwdzxishz.cc","share\u002e91cg_app":"c87.qzvegyyq.cc","share\u002e91cg_zl1":"e4uzh.ativicej.cc","share\u002e91gf_app":"1eb4.xdtmkdcnc.com","share\u002e91hl_app":"8e9d.reexhnwm.cc","share\u002e91hl_zl1":"38b79.grhhxnhm.cc","share\u002e91pornmv":"63d.lxjulhji.cc","share\u002eawtb_web":"ceba0.mvbtcbmup.cc","share\u002ebdy_web2":"84555.ayngszgp.cc","share\u002eblbl_app":"369.jnfhnkc.cc","share\u002ecghlw_zl":"3cc.ixzgmag.com","share\u002ecghlw_zz":"cghl18.com","share\u002ecgtt_web":"jybl36.com","share\u002ecrdh_web":"2d30.eyrxakdvw.cc","share\u002ediaodadh":"983.ujdlqvjed.cc","share\u002edycg_sns":"91dsws2.com","share\u002egamepark":"219.epupehm.xyz","share\u002ehjsq_new":"571d.mwsxtiuu.cc","share\u002ehlcg_app":"d06bb.jvfvkvlg.cc","share\u002ehlwweb_2":"ylohb.dlbclmfmh.cc","share\u002ehsck_app":"aa0.qnmlqvgc.cc","share\u002ejmtt_app":"250a9.nuwuoxnwk.com","share\u002eluolidao":"e05.zcfgogxj.cc","share\u002emiguo_zl":"6b76.oljwnsaj.cc","share\u002emiguo_zz":"miguo01.com","share\u002emlgc_sns":"91dsji25.com","share\u002emrds_sns":"www.aazzqihbb.cc","share\u002emrds_zl1":"1yq3p.zwbsjezrt.cc","share\u002enzjm_app":"a781.gtuwactp.com","share\u002errcg_sns":"mrdld12.com","share\u002essdh_sns":"f9c09.tfbxasofb.cc","share\u002estgay_zz":"soutong45.com","share\u002ettcg_sns":"51das7.com","share\u002exporn_dh":"e719.ekedlcrfd.cc","share\u002e51daohang":"097.xydlcllvk.cc","share\u002e51qingbao":"51kp6.com","share\u002e911bl_app":"fada5.dwtlstqw.cc","share\u002e91daohang":"466.ytqbsutor.cc","share\u002e91dsj_zl1":"dad5.hkddpcfm.cc","share\u002e91jav_web":"91jav66.com","share\u002e91jav_zl1":"7ff.okknubyz.com","share\u002eWJ_slf_zl":"270.xieaweai.cc","share\u002eWJ_slf_zz":"selifan1.com","share\u002eawjqpc_zz":"nav.wqjzmg.com","share\u002ecgddz_web":"grgxebgc.cc","share\u002ecgtoutiao":"fyttkhwcb.cc","share\u002edx-036-tk":"www.baidu.com","share\u002edx-048-zl":"0f317.bvhzkfhxe.cc","share\u002edx-048-zz":"hjsq2.co","share\u002edx-126-ny":"d7b.fxailvip.cc","share\u002edy_web_zl":"7fb1.qqnjwalw.com","share\u002edy_web_zz":"d30.qvabxxxj.com","share\u002ehaijiaopc":"a72c6.grtiknwu.cc","share\u002ehifans_zl":"e3d7.onudpxsjo.cc","share\u002ehifans_zz":"hifans2.com","share\u002ehz-51avpj":"6d294.gtvjwwhb.cc","share\u002ehz-51kspj":"666.jmwoijox.com","share\u002ehz-51mdpj":"6c4b7.pmpnixj.cc","share\u002ehz-51ttpj":"0f6e.sjlenkjs.cc","share\u002ehz-51txpj":"52327.cjmjfyzxc.cc","share\u002emogumv_zl":"10b8.dpsqtyhqc.com","share\u002emogumv_zz":"mgb20.com","share\u002emrdld_zl1":"a49.remqhkupu.cc","share\u002esnsds_app":"8011.twelywwzw.cc","share\u002esqhub_web":"74622.jfnfcnxoz.cc","share\u002estgay_web":"788.eazkotpy.cc","share\u002exb_sns_zl":"737cf.vkxatmrx.cc","share\u002exb_sns_zz":"wgacveo.cc","share\u002exipweb_zz":"bbkaxo.com","share\u002eysttv_web":"df5ff.xxdtjhkms.com","share\u002e51lite_zl1":"n5qp8.nnwxurjrm.cc","share\u002e91crmf_app":"186.uhvzrplek.cc","share\u002e91porn_app":"3f05.sdvhjfaoi.cc","share\u002e91porn_web":"fnnufph.top","share\u002edgw_sns_zl":"b327.pvgvxre.com","share\u002edgw_sns_zz":"nbjvogac.cc","share\u002edx-145-pdd":"8de5.vsgwcclx.com","share\u002edx-153-hmh":"0b8b0.okwuptzo.cc","share\u002edx-159-jhs":"3b03.nu28h31q.cc","share\u002edy_web_zl1":"ff885.clacdzqy.cc","share\u002eglw_web_zl":"00b0f.jqndepiwg.cc","share\u002eglw_web_zz":"hlcgwa21.com","share\u002ehjw_sns_zz":"www.lnhdjjuow.cc","share\u002ehz_dsd_app":"eabac.usabkmgs.cc","share\u002ejg_mrhl_zz":"mreve.tv","share\u002ejmw_sns_zz":"fbcufrkj.cc","share\u002ekissav_web":"3c71f.phdeqirkx.cc","share\u002eloverai_zz":"loverai1.com","share\u002elqs_sns_zz":"lqsk7.com","share\u002emdw_sns_zz":"mitaow60.com","share\u002eporntv_sns":"porntva9.com","share\u002esf07-cg-zl":"373ea.oxyxusdor.cc","share\u002esf07-cg-zz":"hlcga18.com","share\u002esht_web_zl":"73f7.vexnulaa.cc","share\u002esht_web_zz":"ygywnigb.cc","share\u002ewj-jjgb-zl":"580f2.orrwhecmi.cc","share\u002ewj-jjgb-zz":"jrgb02.com","share\u002ewj-ntgw-zl":"c54.uazktyxy.cc","share\u002ewj-ntgw-zz":"nutong1.net","share\u002ewj-syjs-zl":"a45.dkkixwtd.cc","share\u002ewj-syjs-zz":"syjs1.com","share\u002ewj_hgdj_zz":"hgdja13.com","share\u002ewj_hgsp_zz":"hgdj.ai","share\u002ewj_yrny_zl":"7cfb.pyxqecoeq.cc","share\u002ewj_yrny_zz":"yirinvyou01.com","share\u002exhs_sns_zl":"6faa.aovjvvges.cc","share\u002exhs_sns_zz":"qzejakbk.cc","share\u002exhs_web_zz":"xhssex2.com","share\u002exiaohs_app":"d450.ajkdeahz.cc","share\u002eyd_clsq_zz":"uutexlztw.cc","share\u002e18hl_web_zl":"b99.ulpfgqegb.cc","share\u002e18hl_web_zz":"18cg20.com","share\u002e51av_sns_zz":"51av31.com","share\u002e51crwweb_zz":"51tt25.com","share\u002e51dm_sns_zz":"51dmw34.com","share\u002e51fl_sns_zl":"c3a.xfgfvvnz.com","share\u002e51fl_sns_zz":"51fl38.com","share\u002e51fl_web_zl":"dfoupuuqw.cc","share\u002e51mh_web_zl":"c3a2b.oqpzwlfy.cc","share\u002e51mh_web_zz":"yvmvbpaxk.cc","share\u002e52tv_web_zl":"aaa.svwosakn.cc","share\u002e52tv_web_zz":"51tvk46.com","share\u002e91pornmv_zz":"gaqlkrpx.cc","share\u002e91si_web_zl":"a41b.orpigve.com","share\u002e91si_web_zz":"fzqvpimy.top","share\u002e91vx_web_zl":"b2f61.nbcjezrh.cc","share\u002e91vx_web_zz":"91spx45.com","share\u002eYD_yldh_web":"yldh1.com","share\u002eclsq_sns_zz":"clsq14.com","share\u002eclsq_web_zl":"85c.lwfvvfnps.cc","share\u002ecrbk_sns_zl":"e07.zpqgmqa.xyz","share\u002edx-001-pjdj":"pingguoduanju.com","share\u002edx-007-91dj":"7e0.ixcejwnt.cc","share\u002edx-024-jgdj":"b190.abesrmipw.cc","share\u002edx-024-kbtv":"ac61.lpepnumae.com","share\u002edx-106-lgdj":"98f.etohdgvg.cc","share\u002edx-118-jmtt":"940e.gagebibnh.cc","share\u002edx-125-aksm":"ff3d8.ffndrccvl.cc","share\u002edx-128-91dy":"abffb.ebxwozvj.cc","share\u002edx-144-mtsb":"81c1c.kjqqpszo.com","share\u002edx-146-ygpj":"9dd6.ftycdndh.cc","share\u002edx-147-aidj":"09135.vlcjnesn.cc","share\u002edx-151-yjdm":"a5c1.xehbbgfx.cc","share\u002edx-152-mgdj":"702.ygogbzzhd.cc","share\u002edx-163-fqdj":"fa734.fvhdymlb.cc","share\u002edx-166-hgmj":"80841.kioomhwrt.cc","share\u002ehd-012-hlbb":"845.wihwiosm.cc","share\u002ehd-014-51gt":"51gt1.com","share\u002ehd018-yg-zl":"c53.qktdibqh.cc","share\u002ehd018-yg-zz":"ygdj33.com","share\u002ehd019-91-zl":"42905.bqaiygzk.cc","share\u002ehd019-91-zz":"91dj19.com","share\u002ehjsq_web_zl":"9fc66.lsdqwwuw.cc","share\u002ehjsq_web_zz":"hjsq.co","share\u002ehjw-sns-app":"fa84.xgklopmis.cc","share\u002ehjw_sns_zl1":"eh3wn.tlfsdmmg.cc","share\u002ehlcx_web_zl":"fd035.evitekmr.cc","share\u002ehlcx_web_zz":"97bl30.com","share\u002ehls_sns_web":"mtmxwdgz.cc","share\u002ehls_sns_zl1":"e17.bqdjlgq.cc","share\u002ehz_momo_app":"18mo.one","share\u002ejg_mrhl_zl1":"mreve66.com","share\u002ejmw_sns_zl1":"63d53.yesldhvv.cc","share\u002ejrcg_sns_zl":"b0e82.ojtatpuyl.cc","share\u002ejrcg_sns_zz":"jrgua7.com","share\u002eloverai_zl1":"cd9.avmftran.cc","share\u002elqs_sns_zl1":"2a2e.zobndedcs.cc","share\u002emdw_sns_zl1":"e464.oilvosgcm.cc","share\u002esf07-cg-app":"0e9a.wdvnwhmq.cc","share\u002esns_cgdj_zl":"2e86.mbghlkyl.cc","share\u002esns_cgdj_zz":"chengguo5.com","share\u002esoutong_app":"98945.xzztxhix.cc","share\u002eswag_web_zz":"swagc11.com","share\u002etayu_sns_zz":"tayu3.com","share\u002etwitter_app":"5e772.okmzqmdvp.cc","share\u002eweixing_app":"1ec0d.ezbzfid.cc","share\u002ewj-bzcgw-zl":"3dc4.ygmpwvcc.cc","share\u002ewj-bzcgw-zz":"bzcg5.com","share\u002ewj-hlcgw-zl":"1e7.jbwqjhcs.cc","share\u002ewj-hlcgw-zz":"hlcgwa18.com","share\u002ewj-huoma-zl":"51cf2.zzwewtzu.cc","share\u002ewj-mrcgw-zl":"c610.pauwzyuw.cc","share\u002ewj-mrcgw-zz":"mrcg7.com","share\u002ewj-ttglw-zl":"bfc.lxwykpmf.cc","share\u002ewj-ttglw-zz":"ttgl17.com","share\u002ewj_hgdj_app":"hgdjb46.com","share\u002ewj_hgdj_zl1":"610.cvnpjnlzz.cc","share\u002ewwsq_web_zl":"f55.dszrbmep.cc","share\u002ewwsq_web_zz":"wanwu64.com","share\u002exhs_web_zl1":"acca.kucappepi.cc","share\u002exlgw_web_zl":"059d0.ffaeodjh.cc","share\u002exlgw_web_zz":"xiaolan2.com","share\u002exptt_sns_zz":"xptt12.com","share\u002eywbk_web_zl":"2c2.apfcdjcsz.cc","share\u002eywbk_web_zz":"imlgsbd.cc","share\u002e007cg_sns_zz":"007chigua3.com","share\u002e18hdm_web_zz":"thuozvf.cc","share\u002e51av_sns_zl1":"ef7.neqtolcx.cc","share\u002e51aw-sns-app":"73a75.uplllmnhx.cc","share\u002e51aw_web_zl1":"dupq4.dwzhvukb.cc","share\u002e51crw_web_zl":"6fff0.ziihgovh.com","share\u002e51dm_sns_zl1":"9e6.xpgvuvlgn.cc","share\u002e51fl_sns_app":"1b22e.savfrlucq.cc","share\u002e51lite_snszz":"www.xtwcnpyn.cc","share\u002e51sp_sns_app":"237e1.ojrkcwyfk.cc","share\u002e51ziyuan-sns":"6d45.ovmjboef.cc","share\u002e52TV_web_zl1":"b6578.jpsbfry.xyz","share\u002e84cgw_sns_zz":"84cg.vip","share\u002e91bl_web_zl1":"aa779.cudxgclpq.cc","share\u002e91ds_web_zl1":"1b285.cyciezkro.cc","share\u002e91hub_web_zl":"ba6f1.adnogmboz.com","share\u002e91hub_web_zy":"8a8f3.zowagbnx.cc","share\u002e91hub_web_zz":"haxuikvaj.cc","share\u002eWJ094_thw_zl":"db1a9.mufmuiti.cc","share\u002eWJ094_thw_zz":"thw13.com","share\u002eavhub_sns_zz":"avhub21.com","share\u002eclsq_sns_zl1":"ef0c4.yxpiayyq.cc","share\u002eclsq_sns_zl2":"416.dfcssbuv.cc","share\u002edeepseek_app":"a128.igevikto.cc","share\u002edx-001-qy-01":"ae1.quksntdel.cc","share\u002edx-001-qy-02":"d60a8.jbwqxdvyj.cc","share\u002edx-001-qy-03":"89596.wlidyfapw.cc","share\u002edx-001-qy-04":"ca77f.rihbqcgcc.cc","share\u002edx-001-qy-05":"4b28.ehwnqtxh.cc","share\u002edx-007-xaidj":"7da63.gldgfqjd.cc","share\u002edx-036-tk-01":"14f5e.gonnkltdd.cc","share\u002edx-036-tk-02":"cb922.kshgigten.cc","share\u002edx-036-tk-03":"86127.bvaeoqffc.cc","share\u002edx-036-tk-04":"ac4.muzazsjnn.cc","share\u002edx-036-tk-05":"c2e.rxxcrcyn.cc","share\u002edx-038-dy-01":"de8b.kkbhusnm.cc","share\u002edx-038-dy-02":"02cc4.ssafwrcxb.cc","share\u002edx-038-dy-03":"20473.hkzmbvvv.cc","share\u002edx-038-dy-04":"6ee61.peltbeqpr.cc","share\u002edx-038-dy-05":"8aa.cnsfpdogt.cc","share\u002edx-043-tk-01":"www.baidu.com","share\u002edx-043-tk-02":"www.baidu.com","share\u002edx-043-tk-03":"www.baidu.com","share\u002edx-043-tk-04":"www.baidu.com","share\u002edx-055-cg-01":"a16e3.rmnefnwzn.cc","share\u002edx-055-cg-02":"801.diulwyqyc.com","share\u002edx-055-cg-03":"d16.zkrbdjkc.com","share\u002edx-055-cg-04":"d1b.paguuhmg.cc","share\u002edx-055-cg-05":"921.lfsdwoew.cc","share\u002edx-091-ph-01":"www.baidu.com","share\u002edx-091-ph-02":"www.baidu.com","share\u002edx-091-ph-03":"www.baidu.com","share\u002edx-091-ph-04":"www.baidu.com","share\u002edx-106-gf-01":"a58.czbszfey.cc","share\u002edx-106-gf-02":"e54.mhdgznnn.cc","share\u002edx-106-gf-03":"d00.pjxhhoftu.com","share\u002edx-106-gf-04":"000.mvncgrtzi.cc","share\u002edx-106-gf-05":"46e4.rekaoxxnj.cc","share\u002edx-119-dy-zl":"95a.kymbrlpwk.cc","share\u002edx-119-dy-zz":"jdkfebpd.cc","share\u002edx-126-ny-01":"5633.uclgtlokx.cc","share\u002edx-126-ny-02":"9444.eptznlsyz.cc","share\u002edx-126-ny-03":"db0.vcuvnhnw.cc","share\u002edx-126-ny-04":"cce2.noevuigb.cc","share\u002edx-126-ny-05":"e702.nzrsowit.cc","share\u002edx-168-hgcrb":"3eff.powdcilv.cc","share\u002edycgw_web_zl":"6eaf.aoalfbyp.cc","share\u002edycgw_web_zz":"diyicg1.com","share\u002edymax_web_zl":"acb1.xmozgnp.xyz","share\u002edymax_web_zz":"zz.douyin18.com","share\u002ehaijiaopc_zz":"hjvideo72.com","share\u002ehd-015-luose":"42cc.pihepmie.cc","share\u002ehlqbj_web_zl":"923df.scdbncim.cc","share\u002ehlqbj_web_zz":"heiliaoj2.com","share\u002ejmtt_093_app":"e3c9.mvhtkbsum.cc","share\u002emadou_web_zl":"f44.xajdnvtz.cc","share\u002emadou_web_zz":"gcav7.com","share\u002esgpav_web_zz":"djrav6.com","share\u002esns_cgdj_app":"3a3.gmyzsqqky.cc","share\u002esqhub_web_zz":"zbgrdyryd.cc","share\u002eswag_web_zl1":"56f4.ccrrgat.cc","share\u002etayu_sns_zl1":"d553.ajqreobt.cc","share\u002exlspw_web_zl":"01d49.ciunamhn.cc","share\u002exlspw_web_zz":"xlgv94.com","share\u002exptt_sns_zl1":"a8f4.sujdwpzig.com","share\u002e007cg_sns_zl1":"a9ad.ylgcljqv.cc","share\u002e18hdm_web_zl1":"2259.bqhxhvpjv.cc","share\u002e84cgw_sns_zl1":"c08.84cg1.com","share\u002e911bl_web_zl1":"2df1m.djpcxnhr.cc","share\u002e911cgw_sns_zz":"911cg.org","share\u002e91jav_sns_app":"e479.msugpac.com","share\u002eWJ095_51yc_zl":"aebd4.lpenoamhk.cc","share\u002eWJ095_51yc_zz":"hdlmwistp.cc","share\u002eWJ103_jfys_zl":"c5b.bdbfkimj.cc","share\u002eWJ103_jfys_zz":"jfys21.com","share\u002eavhub_sns_zl1":"afa.shfddvnk.cc","share\u002edouyin_web_zl":"dyavhub.com","share\u002edx-015-dsp-01":"b82d.qdkurznw.cc","share\u002edx-015-dsp-02":"457a.dyxuznvf.cc","share\u002edx-015-dsp-03":"1310b.htdaxcax.cc","share\u002edx-015-dsp-04":"5a3.rsgwgjzbi.cc","share\u002edx-015-dsp-05":"d10.dqswfgvyf.cc","share\u002edx-064-pch-zz":"qinglou51.com","share\u002edx-091-dsp-01":"www.baidu.com","share\u002edx-091-dsp-02":"www.baidu.com","share\u002edx-091-dsp-03":"www.baidu.com","share\u002edx-091-dsp-04":"www.baidu.com","share\u002edx-105-91crpj":"4e09.ncrvyrmjl.cc","share\u002edx-109-ajw-zl":"a2270.ukgxktlk.cc","share\u002edx-109-ajw-zz":"zifdyouhz.cc","share\u002edx-115-xsm-01":"caaba.cugzjvlop.cc","share\u002edx-122-hls-zl":"17ded.ln51a64w.cc","share\u002edx-122-hls-zz":"heiliaoshe13.net","share\u002edx-123-qbj-zl":"4d4b.qpksegfkm.cc","share\u002edx-123-qbj-zz":"www.baidu.com","share\u002edx-127-jsw-zl":"ff5b.quesmwkv.cc","share\u002edx-127-jsw-zz":"52cgw19.net","share\u002edx-137-91s-zl":"2c61.wnrcwzsn.cc","share\u002edx-137-91s-zz":"uiyoankeb.cc","share\u002edx-165-xhl-zl":"www.baidu.com","share\u002edx-165-xhl-zz":"hgaiw.ai","share\u002ehd-008-cgs-zl":"9a1a.ptunapmad.cc","share\u002ehd-008-cgs-zz":"cgs10.com","share\u002ehd-010-ysy-zl":"3a7c9.twqstgog.cc","share\u002ehd-010-ysy-zz":"ysypj36.com","share\u002ehd-013-yyz-zl":"6c614.irtihpjp.cc","share\u002ehd-013-yyz-zz":"aiyuzhou3.com","share\u002ehd020-rldj-zl":"dcdc3.pjudozkg.cc","share\u002ehd020-rldj-zz":"relang12.com","share\u002ehd021-ygdjapp":"6a347.hqmjtvtm.cc","share\u002ehd022-rldjapp":"3d54.uvaqghmq.cc","share\u002ehd023-91djapp":"e288.gliqgvog.cc","share\u002ekissav_web_zz":"utvyixloa.cc","share\u002esgpav_web_zl1":"64b34.pbgclmx.cc","share\u002ewantav_web_zl":"59d1.ijggfpkt.cc","share\u002exiaohs_sns_zl":"060a.uvvljgbe.cc","share\u002exiaohs_sns_zz":"xhsa6.com","share\u002exiaonn_sns_zz":"www.xnn32.com","share\u002e17suijxuan_web":"110.hxpwaey.top","share\u002e911cgw_sns_zl1":"911cg.net","share\u002e91wanghuanghub":"91whub.com","share\u002eWJ_91tanhua_zl":"e62a4.jkawviei.cc","share\u002eWJ_91tanhua_zz":"91tanhua5.com","share\u002eduanju51_index":"acc.ungvrtupa.cc","share\u002edx-002-hjsq-01":"ee5.tthpgvin.cc","share\u002edx-002-hjsq-02":"e3439.yxyahxngd.cc","share\u002edx-002-hjsq-03":"d8b7.fmxbbcxe.cc","share\u002edx-002-hjsq-04":"e04.iyykrznjl.cc","share\u002edx-002-hjsq-05":"f6a.mmayaruh.cc","share\u002edx-003-awjq-01":"c318.ogacsxgiy.cc","share\u002edx-003-awjq-02":"de40.zfqgeeyg.cc","share\u002edx-003-awjq-03":"099.ybdpfxsnr.cc","share\u002edx-003-awjq-04":"f200.nhetrubsw.cc","share\u002edx-003-awjq-05":"3889.tjjqndvwa.cc","share\u002edx-007-aiss-01":"1cb18.eazadzzqs.cc","share\u002edx-007-aiss-02":"e34.umyshwiu.cc","share\u002edx-007-aiss-03":"b955.prstelsak.cc","share\u002edx-007-aiss-04":"aaf56.brsvhxvpq.com","share\u002edx-007-aiss-05":"210.hjjnajdac.com","share\u002edx-024-hjgj-01":"ba1.uzrzbqhnr.cc","share\u002edx-024-hjgj-02":"4a8c.icwtvmpwd.cc","share\u002edx-024-hjgj-03":"75bb5.erxgrvae.cc","share\u002edx-024-hjgj-04":"63a.njrzsviw.cc","share\u002edx-024-hjgj-05":"69f7.wggddcsl.com","share\u002edx-024-jgdj-01":"b8e6.wynfylqr.cc","share\u002edx-024-jgdj-02":"19d2.ifwdxyhx.cc","share\u002edx-024-jgdj-03":"d52d.vhlejhwvg.cc","share\u002edx-024-jgdj-04":"9a69.dwmqbsyuz.cc","share\u002edx-024-jgdj-05":"e3cd.khplduouq.cc","share\u002edx-024-kbtv-01":"2e481b.svvgdiubq.cc","share\u002edx-024-kbtv-02":"2a8cbc.brdkkswv.cc","share\u002edx-024-kbtv-03":"34130b.apmhvcgqe.cc","share\u002edx-024-kbtv-04":"7fab.vukxwqvgd.com","share\u002edx-024-kbtv-05":"2766.toqhnqjsa.cc","share\u002edx-043-51tk-01":"www.baidu.com","share\u002edx-043-51tk-02":"www.baidu.com","share\u002edx-043-51tk-03":"www.baidu.com","share\u002edx-043-51tk-04":"www.baidu.com","share\u002edx-052-51mh-01":"eb54c.qapgqcrh.cc","share\u002edx-052-51mh-02":"58c.uzputvyn.cc","share\u002edx-052-51mh-03":"408b.nzxfeqnm.cc","share\u002edx-052-51mh-04":"42d.jjhqwnrs.cc","share\u002edx-052-51mh-05":"1427.qfckxomi.cc","share\u002edx-105-91cr-01":"605.poimtvtg.cc","share\u002edx-105-91cr-02":"c761f.iodfhtxar.cc","share\u002edx-105-91cr-03":"2d9.hmkwkyug.cc","share\u002edx-105-91cr-04":"66d55.mhazswxi.cc","share\u002edx-105-91cr-05":"1e4bf.igcjlikcp.com","share\u002edx-106-lgdj-01":"941f.wivqjvkqr.cc","share\u002edx-106-lgdj-02":"875c.ouviqrkzj.cc","share\u002edx-106-lgdj-03":"878.roxefcey.cc","share\u002edx-106-lgdj-04":"da8.tdzeaavf.cc","share\u002edx-106-lgdj-05":"400a.fopvqznga.cc","share\u002edx-113-crdh-zl":"0565.klpxeznj.cc","share\u002edx-113-crdh-zz":"jirwfolmx.cc","share\u002edx-118-jmtt-01":"e40be.apuhfyepl.cc","share\u002edx-118-jmtt-02":"c905.otjwcdqv.cc","share\u002edx-118-jmtt-03":"52a9a.ojbztyqod.cc","share\u002edx-118-jmtt-04":"4163.oonmeulso.cc","share\u002edx-118-jmtt-05":"f7b.gdbfnfcc.cc","share\u002edx-120-52cg-zl":"1398.km40z53s.cc","share\u002edx-120-52cg-zz":"52cgw11.net","share\u002edx-121-mtds-zl":"92b4.dvehqutnr.cc","share\u002edx-121-mtds-zz":"tyyyeevb.cc","share\u002edx-125-aksm-01":"5d8.gghtdacg.cc","share\u002edx-125-aksm-02":"b7c0.btpjdqhhn.cc","share\u002edx-125-aksm-03":"e70.bjrbejkzr.cc","share\u002edx-125-aksm-04":"fafe.pcvduftxx.cc","share\u002edx-125-aksm-05":"a8da.tfwobvov.cc","share\u002edx-129-91nt-zl":"68a.iimhtxdfc.cc","share\u002edx-129-91nt-zz":"snhhilhjp.cc","share\u002edx-135-51jm-zl":"035a2.nujlekrn.cc","share\u002edx-135-51jm-zz":"nujzqmuy.cc","share\u002edx-136-bkmh-zl":"f23.ogwzujeww.cc","share\u002edx-136-bkmh-zz":"efwabtrl.cc","share\u002edx-139-porn-zl":"d1a22.mcnaeiqj.cc","share\u002edx-139-porn-zz":"qtvxytmsn.cc","share\u002edx-142-52bl-zl":"7ee.ujpoumxva.cc","share\u002edx-142-52bl-zz":"ujtyzhmtx.cc","share\u002edx-143-52hl-zl":"33fd9.ukfdljrhh.cc","share\u002edx-143-52hl-zz":"wbmnpeye.cc","share\u002edx-146-ygpj-01":"7ba1.tgvlszoz.cc","share\u002edx-146-ygpj-02":"00b9c.mofndrmd.cc","share\u002edx-146-ygpj-03":"7e193.pzrmmyiuv.cc","share\u002edx-146-ygpj-04":"787f.hkutmtgy.cc","share\u002edx-146-ygpj-05":"570.oujdpluo.cc","share\u002edx-147-aidj-01":"9905.ztlbotdmx.cc","share\u002edx-147-aidj-02":"e359.iufrpornw.cc","share\u002edx-147-aidj-03":"dea.uzxziujrz.cc","share\u002edx-147-aidj-04":"e2dfa.ckrzhmhtr.cc","share\u002edx-147-aidj-05":"045b.ajfqmofha.cc","share\u002edx-148-hgdj-zl":"f106.yyqqrypkc.cc","share\u002edx-148-hgdj-zz":"eaiigjlk.cc","share\u002edx-150-hgdj-zl":"af52.dfyywnzli.cc","share\u002edx-150-hgdj-zz":"hgai49.com","share\u002edx-152-mgdj-01":"5199.uwxunmqx.cc","share\u002edx-152-mgdj-02":"49d.yauntmfe.cc","share\u002edx-152-mgdj-03":"da7ba.vszdemkav.cc","share\u002edx-152-mgdj-04":"bfc4.uepevvbq.cc","share\u002edx-152-mgdj-05":"758.cuuyvhlh.cc","share\u002edx-154-wojj-zl":"babf.fwkyaisyu.cc","share\u002edx-154-wojj-zz":"fitckbrn.cc","share\u002edx-160-hgmj-zl":"1111.hhqamnzs.cc","share\u002edx-160-hgmj-zz":"hgac12.com","share\u002edx-161-hgdjapp":"809.ajpszjcpm.cc","share\u002edx-162-hddj-zl":"f34.mtgmgdcw.cc","share\u002edx-162-hddj-zz":"huangtaob.com","share\u002edx-164-xgdj-zl":"64c8.ktotezdj.cc","share\u002edx-164-xgdj-zz":"qmefrwzwh.cc","share\u002edx-166-hgmj-01":"ba309.cdzhuyce.cc","share\u002edx-166-hgmj-02":"8358.suvddqvn.cc","share\u002edx-166-hgmj-03":"e05ed.recnuttg.cc","share\u002edx-166-hgmj-04":"fa49.ldwmizfee.cc","share\u002edx-166-hgmj-05":"676c.rhqtfzef.cc","share\u002edx-167-fqdj-zl":"586.mirusbsqk.cc","share\u002edx-167-fqdj-zz":"dldqefba.cc","share\u002edx-169-jgdj-zl":"bfc1.rfszmcdvs.cc","share\u002edx-169-jgdj-zz":"hlcga16.com","share\u002edx-170-hgzp-zl":"www.huangguojob.com","share\u002edx-172-lgdj-zl":"bb4.efwbehqc.cc","share\u002ehuanglw_sns_zz":"huangliao.site","share\u002emissavt_web_zl":"37b.mdofkusz.cc","share\u002emissavt_web_zz":"missavt38.com","share\u002eporntv_sns_zl1":"64d6.knzhvque.cc","share\u002etangxin_sns_zz":"aktyudeqo.cc","share\u002etikporn_web_zz":"xcgaxkwwk.cc","share\u002exiaonn_sns_zl1":"fab1.yxhftwlh.cc","share\u002exptt_sns_zl331":"box-51seba-www.we-cname1.com","share\u002e51hubweb_sns_zz":"budripbzr.cc","share\u002e51tanhua_sns_zl":"1eacd.jjepufkiw.cc","share\u002e51tanhua_sns_zz":"51tanhua27.com","share\u002e51ziyuan_sns_zz":"51zyw7.com","share\u002eWJ097_baihew_zl":"de1.kltetxzx.cc","share\u002eWJ097_baihew_zz":"baihewang5.com","share\u002eadvert_main_url":"url56.co","share\u002edx-007-xaidj-01":"15ca2.xjsstrogq.cc","share\u002edx-007-xaidj-02":"e290.inuialwn.cc","share\u002edx-007-xaidj-03":"794.qkeubnrs.cc","share\u002edx-007-xaidj-04":"559b1.bmajvwwg.cc","share\u002edx-007-xaidj-05":"536d.zbvjnfrjo.cc","share\u002edx-037-pzhan-01":"e740.gvfcuedqw.cc","share\u002edx-037-pzhan-02":"e81.dxyfshbsa.cc","share\u002edx-037-pzhan-03":"74b3.varlqggy.cc","share\u002edx-037-pzhan-04":"6ea.rxmnbvrcp.cc","share\u002edx-037-pzhan-05":"795.tngsyuspe.cc","share\u002edx-117-heilw-zl":"2a6.huwltebo.cc","share\u002edx-117-heilw-zz":"91hlw16.net","share\u002edx-117-hlcgw-zl":"e47.gnjizcz.com","share\u002edx-117-hlcgw-zz":"heiliao-78.com","share\u002edx-123-91qbj-zl":"55cd.eljdzoity.cc","share\u002edx-123-91qbj-zz":"invwpjjj.cc","share\u002edx-124-cgbgg-zl":"9c839.ovvilfal.cc","share\u002edx-124-cgbgg-zz":"www.baidu.com","share\u002edx-124-cgbgw-zl":"01d8.ruquvdjya.cc","share\u002edx-124-cgbgw-zz":"uzvzbrui.cc","share\u002edx-127-heilw-zl":"91heilw.com","share\u002edx-127-heilw-zz":"baidu.com","share\u002edx-130-91psm-zl":"f5a2.atqmmvii.cc","share\u002edx-130-91psm-zz":"mfqgwdwp.cc","share\u002edx-131-91dmw-zl":"1d56e.bimxrxwjz.cc","share\u002edx-131-91dmw-zz":"nwipwlrqk.cc","share\u002edx-138-91sjp-zl":"e36.soaemlrs.cc","share\u002edx-138-91sjp-zz":"qsmmhvujm.cc","share\u002edx-140-ntcgw-zl":"1ab0.brzgetsa.cc","share\u002edx-140-ntcgw-zz":"mfchbitt.cc","share\u002edx-141-91ntq-zl":"e0d5.mxfssufm.cc","share\u002edx-141-91ntq-zz":"uhlocixwh.cc","share\u002edx-143-52hl--zl":"383.baidu.com","share\u002edx-143-52hl--zz":"www.baidu.com","share\u002edx-149-chjlb-zl":"dcaa6.ttprfsjjp.cc","share\u002edx-149-chjlb-zz":"jrcngrowt.cc","share\u002ehuanglw_sns_zl1":"3064.huangliao.live","share\u002ejha-301-mdgw-zl":"03fbf.zgpfqbxv.cc","share\u002ejha-301-mdgw-zz":"crcgw3.com","share\u002ejha-303-mdtt-zl":"15fb.rpfwugqs.cc","share\u002ejha-303-mdtt-zz":"hongtao12.com","share\u002elvmaoshe_sns_zl":"cf52.fmabnzdd.cc","share\u002elvmaoshe_sns_zz":"zvmxjzfap.cc","share\u002etangxin_sns_app":"7a7.tbndopuz.cc","share\u002etangxin_sns_zl1":"5324.juazzqbk.cc","share\u002ewj-51hailiao-zl":"aa4e4.hailiao18.com","share\u002ewj_51baoyang_zl":"11.ltktpixw.cc","share\u002ewj_51baoyang_zz":"51baoyang2.com","share\u002e17baoliao_sns_zz":"17bl1.com","share\u002e17heiliao_sns_zz":"17hlcg.com","share\u002e51cglite_sns_app":"2fd2.atmrzzhhl.cc","share\u002e51hubweb_sns_zl1":"6eb7.ktzwphfir.cc","share\u002e91heiliao_sns_zz":"91hl6.com","share\u002e91porna_web1_app":"5793.gazrfmvbu.cc","share\u002edx-037- pzhan-01":"www.baidu.com","share\u002edx-037- pzhan-02":"www.baidu.com","share\u002edx-037- pzhan-03":"www.baidu.com","share\u002edx-037- pzhan-04":"www.baidu.com","share\u002edx-105-91crpj-01":"07c5.keswvkevg.cc","share\u002edx-105-91crpj-02":"f1b1.xkrejzys.cc","share\u002edx-105-91crpj-03":"9f4f9.txvnjdiso.cc","share\u002edx-105-91crpj-04":"c9407.kttcrfae.cc","share\u002edx-105-91crpj-05":"471.eahijkbn.cc","share\u002edx-116-dnydsj-zl":"58924.oq84d97m.cc","share\u002edx-116-dnydsj-zz":"rfzxytvy.cc","share\u002edx-158-91crdj-zl":"025af.vuqdvhjhf.cc","share\u002edx-158-91crdj-zz":"rabmgvnl.cc","share\u002ejha-305-mdbdy-zl":"3d221.wcnnqbyw.cc","share\u002ejha-305-mdbdy-zz":"mdbdy018.com","share\u002esifangKTV_web_zz":"sifang59.com","share\u002ewj-51hailiao-app":"2eb44.51luoliao32.com","share\u002e17baoliao_sns_zl1":"17blw.com","share\u002e17heiliao_sns_zl1":"17hl1.com","share\u002e818heiliao_sns_zz":"ahlw12.com","share\u002e91heiliao_sns_zl1":"azbyouwq.cc","share\u002e91wanghuanghub-zl":"e715f.glnehmhkq.cc","share\u002e91wanghuanghub-zz":"91whub39.com","share\u002eYD112_91tanhua_zl":"b0b.ajrdhhng.com","share\u002eYD112_91tanhua_zz":"uahawnae.com","share\u002edx-043-hz-51tl-01":"5a2.mzooahoul.cc","share\u002edx-043-hz-51tl-02":"504d.rrbrrmpve.cc","share\u002edx-043-hz-51tl-03":"c9b65.ejsqanyb.cc","share\u002edx-043-hz-51tl-04":"5fbf.mwnysvcb.cc","share\u002edx-043-hz-51tl-05":"a84.sdtsdpzk.cc","share\u002edx-091-hz-pzpj-01":"3e89.pkeyefgl.cc","share\u002edx-091-hz-pzpj-02":"c1c.clzpchmzf.cc","share\u002edx-091-hz-pzpj-03":"90b0b.pghexfqa.cc","share\u002edx-091-hz-pzpj-04":"1e790.zkjwxemw.cc","share\u002edx-091-hz-pzpj-05":"6db1.drmnrjoh.cc","share\u002edx-161-hgdjapp-01":"68e.mpfdjjnxi.cc","share\u002edx-161-hgdjapp-02":"a4f8.jwolfivm.cc","share\u002edx-161-hgdjapp-03":"17a65.eieidarg.cc","share\u002edx-161-hgdjapp-04":"b8a0.drjbqapfo.cc","share\u002edx-161-hgdjapp-05":"156b9.mxjghhvrz.cc","share\u002ehd027-hlwbbweb-zl":"2208.ummlwshc.cc","share\u002ehd027-hlwbbweb-zz":"hlcg25.com","share\u002eshare.18hl_web_zz":"23heiliao.com","share\u002esifangKTV_web_zl1":"79f.rynwnwbpq.cc","share\u002e818heiliao_sns_zl1":"b4c.hxpyycrv.cc","share\u002eDX_070_jmtt_web_zz":"jmtt1.net","share\u002edx-094-luolidao-01":"db28.yyiwojhgy.cc","share\u002edx-094-luolidao-02":"a0f5.pxlsezyua.cc","share\u002edx-094-luolidao-03":"2d2b.ocxtdfezy.cc","share\u002edx-094-luolidao-04":"0bc09.fpncyyffu.cc","share\u002edx-094-luolidao-05":"9e874.tbjzvqke.cc","share\u002edx-112-91tanhua-zl":"4905.llthfqnxw.cc","share\u002edx-112-91tanhua-zz":"91tanhua6.net","share\u002edx_065_91pornmv_v2":"cc02.dbijvkzux.cc","share\u002e911dashijian_sns_zz":"911dsj1.com","share\u002e911dashijian_sns_zl1":"911dsj.com","share\u002edx-092-91porn-app-01":"340.giudhbswy.cc","share\u002edx-092-91porn-app-02":"3caaf.fddmweya.cc","share\u002edx-092-91porn-app-03":"706f.isftdhyy.cc","share\u002edx-092-91porn-app-04":"94495.isokdqvc.cc","share\u002edx-092-91porn-app-05":"28991.hcxlyori.cc","share\u002edx-092-91porn_app-01":"www.baidu.com","share\u002edx-092-91porn_app-02":"www.baidu.com","share\u002edx-092-91porn_app-03":"www.baidu.com","share\u002edx-092-91porn_app-04":"www.baidu.com","share\u002edx-091-yp-pzpj":"irkd.pornhub2048.com","share\u002ehjw_sns_zz11":"www.vgbqegal.cc","share\u002ehjw_sns_zl11":"ihlso.opcerxuv.cc","share\u002edx-174-hgdjb-zz":"aaciyujjg.cc","share\u002edx-174-hgdjb-zl":"445.zblzcsiy.cc","share\u002edx-007-91dj-01":"26a2a.yskplxnnq.cc","share\u002edx-007-91dj-02":"5fac5.mrbvivmaa.cc","share\u002edx-007-91dj-03":"b1ce.jpawrcppl.cc","share\u002edx-007-91dj-04":"85a.ibdnrqbfv.cc","share\u002edx-007-91dj-05":"ec2.ytcqbrof.cc","share\u002e18sui":"0583c.sovbepcl.cc","share\u002edx-094-18sui-01":"2243.mmooekqzo.cc","share\u002edx-094-18sui-02":"158.drrdeoczk.cc","share\u002edx-094-18sui-03":"52ba.xlicfxum.cc","share\u002edx-094-18sui-04":"767c6.mqeaszbvs.cc","share\u002edx-094-18sui-05":"9c6.zeeixubpi.cc","share\u002edx-094-18sui":"0583c.sovbepcl.cc","share\u002ewj_huoma":"www.zydjznect.cc","share\u002edx-147-hgdj-web-zz":"vbyyeaah.cc","share\u002edx-147-hgdj-web-zl":"www.baidu.com","share\u002edx-173-crnrbk-zl":"5f8.favgvypiz.cc","share\u002edx-173-crnrbk-zz":"chengrenbaike.cc","share\u002edx-037-pzhan":"b64c.jndlxifxu.cc","share\u002edx-150-hgdj-zl-02":"d7fe.hdylxmbk.cc","share\u002ecgvideo_zl1":"www.orngoai1.com","share\u002ecgvideo_sns":"orngoai6.com","share\u002emeta_image_url":"authwj.eisees.com","share\u002ewj_ggzf_cf":"aec5.kstbtwpo.cc","share\u002ewj_ggzf_aws":"1201.ilnsmqay.cc","share\u002ewj_yxz":"89ad.byhagxwo.cc","share\u002ejg_huoma":"styua.iruqauyts.cc","share\u002edx-033-pzpj":"f23f5.pornhub2048.com","share\u002ehdxy_huoma":"huoma.decgawrn.cc"},
+                appKey:  "1u5uIWWun6JzpvQB8DTS9WmgRz7I/Rbvy62+Xgzk/+4",
+                cdnDomain: "https://pic.gyezbp.cn",
+                sdkUrl: '/usr/plugins/Common/ad-sdk-v0.0.6.js?v=540056e'
+            }
+        });
+
+        $(function (){
+
+            const totalPages = Array.from(document.querySelectorAll('.page-navigator a'))
+                .map(a => a.getAttribute('href'))
+                .filter(href => href && /\/\d+\/$/.test(href))  // 仅保留以数字结尾的分页链接
+                .map(href => {
+                    const match = href.match(/\/(\d+)\/$/);
+                    return match ? parseInt(match[1], 10) : 0;
+                })
+                .reduce((max, n) => Math.max(max, n), 1);
+
+            const pageInput = document.getElementById('pageNum');
+
+            if (pageInput) {
+                pageInput.addEventListener('input', function () {
+                    this.value = this.value.replace(/[^\d]/g, '');
+                    this.value = this.value.replace(/^0+/, '');
+                });
+            }
+            
+            $('#submitBtn').on('click', function(event) {
+                event.preventDefault();
+                var _page = parseInt($('#pageNum').val());
+                if(isNaN(_page)) {
+                    layer.msg('输入页码不正确');
+                    return false;
+                }
+                if(totalPages > 0 && _page > totalPages) {
+                    layer.msg('超过最大页码');
+                    return false;
+                }
+
+                var url = window.location.href;
+
+                if(url.includes('author')) {
+                    const urlPath = new URL(url).pathname;
+
+                    const authorIndex = urlPath.indexOf('/author/');
+                    if (authorIndex === -1) {
+                        return 0;
+                    }
+
+                    const pathAfterAuthor = urlPath.substring(authorIndex + '/author/'.length);
+                    const numbers = pathAfterAuthor.match(/\d+/g);
+                    const path_num = numbers ? numbers.length : 0;
+                    if(path_num >= 2) {
+                        url = url.replace(/\/\d+\/?$/, '/') + _page  + '/';
+                    }else{
+                        url = url + _page;
+                    }
+                }else{
+                    var regex = /^https?:\/\/[^\/?#]+\.[^\/?#]+\/?$/i;
+                    if(regex.test(url)) {
+                        url = url.replace(/\/\d+\//, '/') + 'page/' + _page + '/';
+                    }else {
+                        url = window.location.href = url.replace(/\/\d+\//, '/') + _page  + '/';
+                    }
+                }
+
+                if (url.endsWith('?')) {
+                    url = url.slice(0, -1);
+                }
+                window.location.href = url;
+            });
+            $(".flash").click(function() {
+                $(this).hide();
+                $(".bling").show();
+            });
+            new ClipboardJS('.flash', {
+                text: function(trigger) {
+                    let copyText = '_doc_title\r\n\r\nhttps://xmbit.aownywqhy.cc_doc_pathname\r\n\r\n  转发这条消息 你的运气值+100 \r\n微信QQ打不开 请复制网址用浏览器查看（edge/夸克/UC/chrome/safar浏览器）';
+                    return copyText.replaceAll(/_doc_title/g,document.title)
+                        .replaceAll(/_doc_pathname/g ,window.location.pathname )
+                }
+            });
+        })
+    </script>
+    <!-- ai edit -->
+        <script>
+    (function(){
+        var nav = document.getElementById('mobileCategoryNav');
+        var spacer = document.getElementById('mobileCategorySpacer');
+        if(!nav) return;
+        function updateNav(){
+            if(window.innerWidth > 767) return;
+            var header = document.querySelector('.navbar-sidebar.nav-fixed');
+            var headerH = header ? header.offsetHeight : 50;
+            nav.style.top = headerH + 'px';
+            if(spacer) spacer.style.height = nav.offsetHeight + 'px';
+        }
+        function scrollActiveToCenter(){
+            var active = nav.querySelector('.active');
+            if(!active || nav.clientWidth === 0) return;
+            var li = active.parentElement;
+            var scrollTarget = li.offsetLeft - (nav.clientWidth / 2) + (li.offsetWidth / 2);
+            nav.scrollLeft = scrollTarget;
+        }
+        updateNav();
+        window.addEventListener('resize', updateNav);
+        scrollActiveToCenter();
+        setTimeout(scrollActiveToCenter, 300);
+    })();
+    </script>
+        <script>
+        //滚动时给浮动按钮增加通明度变化和偏移的效果
+        (function() {
+            var floatButtom = document.querySelector('.float_buttom');
+            var scrollTimer = null;
+            window.addEventListener('scroll', function() {
+                if (floatButtom) {
+                    floatButtom.classList.add('scrolling');
+                    clearTimeout(scrollTimer);
+                    scrollTimer = setTimeout(function() {
+                        floatButtom.classList.remove('scrolling');
+                    }, 400);
+                }
+            });
+        })();
+    </script>
+        <script type="text/javascript" defer src="/usr/plugins/Common/tjtag.3.4.2.url.check.dev.js?v=c0522d67"></script>
+    <script defer src="/usr/plugins/Common/ssp-init.js?v=c0522d67-slot"></script>
+    <script>
+        (function () {
+            if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) {
+                document.body.className = document.body.className.replace(
+                    /\bdesktop\b/,
+                    'mobile phone'
+                );
+            }
+        })();
+    </script>
+    <script>
+    // ai edit: 搜索统一进入真实 URL，由后端区分禁用词、无结果和正常结果。
+    (function() {
+        document.addEventListener('submit', function(e) {
+            var form = e.target;
+            var input = form.querySelector('input[name="s"]');
+            if (!input) return;
+            var kw = input.value.trim();
+            if (!kw) return;
+            e.preventDefault();
+            var k = encodeURIComponent(kw);
+            location.href = '/search/' + k + '/';
+        }, true);
+    })();
+    </script>
+
+    <script>
+    // web整改0623: H5 侧边栏关闭、遮罩点击关闭、滚动锁定
+    (function () {
+        var wrap = document.getElementById('wrap');
+        var siteNav = document.getElementById('site-navigation');
+        if (!wrap) return;
+
+        var scrollY = 0;
+
+        function closeSidebarNav() {
+            wrap.classList.remove('display-nav', 'hide-menu-tree', 'display-menu-tree');
+            document.body.classList.remove('display-nav', 'display-menu-tree');
+
+            var footer = document.getElementById('footer');
+            if (footer) {
+                footer.classList.remove('display-nav');
+            }
+
+            var bodyEl = document.getElementById('body');
+            if (window.jQuery && bodyEl) {
+                window.jQuery(bodyEl).off('click touchmove');
+            }
+
+            unlockBodyScroll();
+        }
+
+        function lockBodyScroll() {
+            if (document.body.classList.contains('sidebar-scroll-locked')) return;
+            scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+            document.body.style.position = 'fixed';
+            document.body.style.top = '-' + scrollY + 'px';
+            document.body.style.left = '0';
+            document.body.style.right = '0';
+            document.body.style.width = '100%';
+            document.body.classList.add('sidebar-scroll-locked');
+        }
+
+        function unlockBodyScroll() {
+            if (!document.body.classList.contains('sidebar-scroll-locked')) return;
+            document.body.style.position = '';
+            document.body.style.top = '';
+            document.body.style.left = '';
+            document.body.style.right = '';
+            document.body.style.width = '';
+            document.body.classList.remove('sidebar-scroll-locked');
+            window.scrollTo(0, scrollY);
+        }
+
+        function syncSidebarState() {
+            if (wrap.classList.contains('display-nav')) {
+                lockBodyScroll();
+            } else {
+                unlockBodyScroll();
+            }
+        }
+
+        var closeBtn = document.getElementById('sidebar-close-btn');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                closeSidebarNav();
+            });
+        }
+
+        if (siteNav) {
+            siteNav.addEventListener('click', function (e) {
+                if (!wrap.classList.contains('display-nav')) return;
+                if (e.target.closest('#nav') || e.target.closest('#nav-toolbar')) return;
+                closeSidebarNav();
+            });
+        }
+
+        document.addEventListener('touchmove', function (e) {
+            if (!wrap.classList.contains('display-nav')) return;
+            if (e.target.closest('#nav')) return;
+            e.preventDefault();
+        }, { passive: false });
+
+        var observer = new MutationObserver(syncSidebarState);
+        observer.observe(wrap, { attributes: true, attributeFilter: ['class'] });
+        syncSidebarState();
+    })();
+    </script>
+
+</body>
+</html>
+

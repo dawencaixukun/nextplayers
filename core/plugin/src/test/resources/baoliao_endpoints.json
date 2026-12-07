@@ -1,0 +1,148 @@
+{
+  "$ext": {
+    "note": "本文件使用 api.md v1 未定义、但该站点必需的 4 个扩展键；纯 v1.0 可运行子集见 endpoints.v1-core.json",
+    "const": "map.*.const —— 输出字面量（v1 无此能力，导致 isDir/mimeType/headers 无法表达）",
+    "json": "map.*.json —— 对 attr 取到的字符串再做一次 JSON 解析并取 JSONPath（播放器 data-config）",
+    "sample": "request.sample —— 自检用样例参数（api.md 第 5 章提到自检但未定义样例来源）",
+    "itemRoot": "map.* 省略 selector 时表示作用于 item 根节点（v1 未定义该语义）"
+  },
+
+  "home": {
+    "request": {
+      "url": "{baseUrl}/",
+      "method": "GET",
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36",
+        "Accept-Language": "zh-CN,zh;q=0.9"
+      },
+      "body": null,
+      "sample": {}
+    },
+    "response": {
+      "type": "html",
+      "items": "ul.navbar-nav li.nav-item.category-parent > a.nav-link[href*=\"/category/\"]",
+      "map": {
+        "path": { "attr": "href" },
+        "title": { "text": true },
+        "isDir": { "const": true }
+      },
+      "nextPage": false
+    }
+  },
+
+  "browse": {
+    "request": {
+      "url": "{path}page/{page}/",
+      "method": "GET",
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36",
+        "Accept-Language": "zh-CN,zh;q=0.9"
+      },
+      "body": null,
+      "sample": { "path": "/category/jrbl/", "page": 2 }
+    },
+    "response": {
+      "type": "html",
+      "items": "a[href*=\"/archives/\"]:has(h2)",
+      "map": {
+        "path": { "attr": "href" },
+        "title": { "selector": "h2", "text": true },
+        "thumb": { "selector": "script", "text": true, "regex": "loadBannerDirect\\('([^']+)'" },
+        "isDir": { "const": false }
+      }
+    }
+  },
+
+  "search": {
+    "request": {
+      "url": "{baseUrl}/search/{query}/?page={page}",
+      "method": "GET",
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36",
+        "Accept-Language": "zh-CN,zh;q=0.9"
+      },
+      "body": null,
+      "sample": { "query": "推特", "page": 1 }
+    },
+    "response": {
+      "type": "html",
+      "items": "a[href*=\"/archives/\"]:has(h2)",
+      "map": {
+        "path": { "attr": "href" },
+        "title": { "selector": "h2", "text": true },
+        "thumb": { "selector": "script", "text": true, "regex": "loadBannerDirect\\('([^']+)'" },
+        "isDir": { "const": false }
+      },
+      "nextPage": { "selector": "a[href*=\"?page=\"], .page-navigator li.next a", "exists": true }
+    }
+  },
+
+  "detail": {
+    "request": {
+      "url": "{path}",
+      "method": "GET",
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36",
+        "Accept-Language": "zh-CN,zh;q=0.9"
+      },
+      "body": null,
+      "sample": { "path": "/archives/163298/" }
+    },
+    "response": {
+      "type": "html",
+      "items": "body",
+      "map": {
+        "title": { "selector": "h1", "text": true },
+        "thumb": { "selector": "img[data-xkrkllgl]" }
+      }
+    }
+  },
+
+  "stream": {
+    "request": {
+      "url": "{path}",
+      "method": "GET",
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36",
+        "Accept-Language": "zh-CN,zh;q=0.9"
+      },
+      "body": null,
+      "sample": { "path": "/archives/163298/" }
+    },
+    "response": {
+      "type": "html",
+      "items": "div.dplayer[data-config]",
+      "map": {
+        "url": { "attr": "data-config", "json": "$.video.url" },
+        "mimeType": { "const": "application/vnd.apple.mpegurl" },
+        "title": { "attr": "data-config", "json": "$.video.title" },
+        "headers": {
+          "const": {
+            "Referer": "https://www.51baoliao01.com/",
+            "Origin": "https://www.51baoliao01.com"
+          }
+        },
+        "userAgent": {
+          "const": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36"
+        }
+      }
+    }
+  },
+
+  "thumb": {
+    "request": {
+      "url": "{path}",
+      "method": "GET",
+      "headers": {},
+      "body": null,
+      "sample": { "path": "/archives/163298/" }
+    },
+    "response": {
+      "type": "html",
+      "items": "img[data-xkrkllgl]",
+      "map": {
+        "url": { "attr": "data-xkrkllgl" }
+      }
+    }
+  }
+}
