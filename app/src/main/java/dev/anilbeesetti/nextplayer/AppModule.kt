@@ -43,7 +43,6 @@ class AppModule {
         preferencesRepository: PreferencesRepository,
     ): ImageLoader = ImageLoader.Builder(context = context)
         .components {
-            add(CipherInterceptor(filesDir = context.filesDir))
             add(
                 VideoThumbnailDecoder.Factory(
                     thumbnailStrategy = {
@@ -69,7 +68,9 @@ class AppModule {
             DiskCache.Builder()
                 .fileSystem(FileSystem.SYSTEM)
                 .directory(context.filesDir.resolve(relative = "thumbnails"))
-                .maxSizePercent(percent = 1.0)
+                // Thumbnails live on local disk (files/thumbnails) across restarts;
+                // 1GB holds tens of thousands of posters before LRU eviction.
+                .maxSizeBytes(size = 1024L * 1024L * 1024L)
                 .build(),
         )
         .crossfade(enable = true)

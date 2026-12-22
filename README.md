@@ -30,11 +30,6 @@
 - Media3/ExoPlayer 内核，手势亮度音量进度、倍速、字幕、音轨
 - 后台播放、画中画、睡眠定时
 
-### 插件系统（v1）
-- 由网站打包的插件 zip（manifest.json + endpoints.json）导入即用
-- 声明式 JSON 描述接口，JSONPath 字段映射，无需写代码
-- 接口规范见 [docs/plugin-spec.md](docs/plugin-spec.md)
-
 ## 快速开始
 
 **准备**：Android 8.0+（minSdk 24）、JDK 17、Android SDK（compileSdk 37）

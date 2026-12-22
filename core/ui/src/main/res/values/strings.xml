@@ -394,13 +394,7 @@
         <item quantity="other">%1$d days</item>
     </plurals>
     <!-- Cloud storage (OpenList) entry in Settings. -->
-    <string name="source_openlist">OpenList</string>
     <string name="cloud_storage">OpenList settings</string>
-    <string name="plugin_name">Plugins</string>
-    <string name="plugin_description">Install and manage website plugins</string>
-    <string name="plugin_empty">No plugins installed yet</string>
-    <string name="plugin_import">Import plugin</string>
-    <string name="plugin_import_hint">Import a plugin zip (manifest.json + endpoints.json) packaged from a website</string>
     <string name="cloud_storage_description">OpenList server, account and indexed folders</string>
     <string name="waterfall">Waterfall</string>
 </resources>

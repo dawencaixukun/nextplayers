@@ -4,13 +4,7 @@
     <string name="menu">菜单</string>
     <string name="player_name">播放器</string>
     <string name="settings">设置</string>
-    <string name="source_openlist">OpenList</string>
     <string name="cloud_storage">OpenList 设置</string>
-    <string name="plugin_name">插件</string>
-    <string name="plugin_description">安装和管理网站插件</string>
-    <string name="plugin_empty">尚未安装插件</string>
-    <string name="plugin_import">导入插件</string>
-    <string name="plugin_import_hint">导入由网站打包的插件 zip（manifest.json + endpoints.json）</string>
     <string name="cloud_storage_description">OpenList 服务器、账号与已索引的目录</string>
     <string name="done">确定</string>
     <string name="appearance_name">外观</string>

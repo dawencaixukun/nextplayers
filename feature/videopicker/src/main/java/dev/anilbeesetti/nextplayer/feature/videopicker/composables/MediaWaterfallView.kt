@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,7 +28,6 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,11 +35,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -124,8 +118,6 @@ fun MediaWaterfallView(
     onContinueClick: (Video) -> Unit = {},
     onCloudFolderClick: (String) -> Unit = {},
     onVideoLongClick: ((Video) -> Unit)? = null,
-    /** The host pages its own rows (search hits), so local rows may trigger load-more. */
-    localPaging: Boolean = false,
 ) {
     // Inside a cloud directory the local library is out of scope, otherwise both trees mix.
     val insideCloud = cloudFolderPath != null
@@ -174,7 +166,6 @@ fun MediaWaterfallView(
             onCloudVideoClick = onCloudVideoClick,
             onCloudVideoLongClick = onCloudVideoLongClick,
             onLoadMoreCloud = onLoadMoreCloud,
-            localPaging = localPaging,
             onCloudRefresh = onCloudRefresh,
             onCloudConfigure = onCloudConfigure,
             onCloudCancelScan = onCloudCancelScan,
@@ -206,7 +197,6 @@ fun MediaWaterfallView(
             onCloudVideoClick = onCloudVideoClick,
             onCloudVideoLongClick = onCloudVideoLongClick,
             onLoadMoreCloud = onLoadMoreCloud,
-            localPaging = localPaging,
             onCloudRefresh = onCloudRefresh,
             onCloudConfigure = onCloudConfigure,
             onCloudCancelScan = onCloudCancelScan,
@@ -238,7 +228,6 @@ fun MediaWaterfallView(
             onCloudVideoClick = onCloudVideoClick,
             onCloudVideoLongClick = onCloudVideoLongClick,
             onLoadMoreCloud = onLoadMoreCloud,
-            localPaging = localPaging,
             onCloudRefresh = onCloudRefresh,
             onCloudConfigure = onCloudConfigure,
             onCloudCancelScan = onCloudCancelScan,
@@ -279,7 +268,6 @@ private fun ListFeed(
     onContinueClick: (Video) -> Unit,
     onVideoLongClick: ((Video) -> Unit)?,
     cloudFolders: List<Folder>,
-    localPaging: Boolean,
     onCloudFolderClick: (String) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
@@ -293,7 +281,7 @@ private fun ListFeed(
             .collect { last ->
                 // Only a cloud row can page the cloud feed. A local-only library would
                 // otherwise ask for the next cloud page on every scroll frame.
-                if ((cloudVideos.isNotEmpty() || cloudFolders.isNotEmpty() || localPaging) &&
+                if ((cloudVideos.isNotEmpty() || cloudFolders.isNotEmpty()) &&
                     shouldLoadMore(
                         last,
                         itemCount,
@@ -449,7 +437,6 @@ private fun GridFeed(
     onContinueClick: (Video) -> Unit,
     onVideoLongClick: ((Video) -> Unit)?,
     cloudFolders: List<Folder>,
-    localPaging: Boolean,
     onCloudFolderClick: (String) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
@@ -463,7 +450,7 @@ private fun GridFeed(
             .collect { last ->
                 // Only a cloud row can page the cloud feed. A local-only library would
                 // otherwise ask for the next cloud page on every scroll frame.
-                if ((cloudVideos.isNotEmpty() || cloudFolders.isNotEmpty() || localPaging) &&
+                if ((cloudVideos.isNotEmpty() || cloudFolders.isNotEmpty()) &&
                     shouldLoadMore(
                         last,
                         itemCount,
@@ -632,7 +619,6 @@ private fun StaggeredFeed(
     onContinueClick: (Video) -> Unit,
     onVideoLongClick: ((Video) -> Unit)?,
     cloudFolders: List<Folder>,
-    localPaging: Boolean,
     onCloudFolderClick: (String) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
@@ -646,7 +632,7 @@ private fun StaggeredFeed(
             .collect { last ->
                 // Only a cloud row can page the cloud feed. A local-only library would
                 // otherwise ask for the next cloud page on every scroll frame.
-                if ((cloudVideos.isNotEmpty() || cloudFolders.isNotEmpty() || localPaging) &&
+                if ((cloudVideos.isNotEmpty() || cloudFolders.isNotEmpty()) &&
                     shouldLoadMore(
                         last,
                         itemCount,
@@ -947,6 +933,12 @@ private fun ContinueCard(row: ContinueRow, onClick: () -> Unit) {
                 AsyncImage(
                     model = ImageRequest.Builder(context = LocalContext.current)
                         .data(row.thumb)
+                        .apply {
+                            if (row.thumb?.startsWith("http") == true) {
+                                diskCacheKey("thumb:" + row.video.path)
+                                memoryCacheKey("thumb:" + row.video.path)
+                            }
+                        }
                         .crossfade(enable = true)
                         .build(),
                     contentDescription = null,

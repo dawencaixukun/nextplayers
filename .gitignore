@@ -78,7 +78,4 @@ _share/
 /tools/apk-http-server.js
 /tools/localsend-send.js
 /NOTES.md
-# Finished plugin packages (manifest.json + endpoints.json zips) are build artifacts, not sources
-/plugins/
-/plugin-dist/
 /*.zip

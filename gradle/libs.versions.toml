@@ -47,7 +47,6 @@ smbjRpc = "0.12.13"
 mockito = "5.24.0"
 # MockWebServer must match the app's OkHttp runtime (Coil and Sardine use 4.x).
 okhttp = "4.12.0"
-jsoup = "1.18.3"
 work = "2.10.0"
 commonsNet = "3.13.0"
 sardineAndroid = "0.9"
@@ -119,7 +118,6 @@ reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reo
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 mockito-core = { group = "org.mockito", name = "mockito-core", version.ref = "mockito" }
 okhttp-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.ref = "okhttp" }
-jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 
 [plugins]

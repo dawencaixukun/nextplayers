@@ -113,9 +113,9 @@ class HistoryViewModel(
             return
         }
         viewModelScope.launch {
-            cloudHistoryRepository.playbackUrl(identity = uri)?.let { url ->
-                output.playVideo(url)
-            }
+            val url = runCatching { cloudHistoryRepository.playbackUrl(identity = uri) }
+                .getOrNull()
+            if (!url.isNullOrBlank()) output.playVideo(url)
         }
     }
 

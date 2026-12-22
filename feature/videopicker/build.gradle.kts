@@ -44,7 +44,6 @@ dependencies {
     implementation(project(":core:media"))
     implementation(project(":core:database"))
     implementation(project(":core:model"))
-    implementation(project(":core:plugin"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

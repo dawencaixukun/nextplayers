@@ -155,6 +155,12 @@ fun VideoStaggeredItem(
                 AsyncImage(
                     model = ImageRequest.Builder(context = context)
                         .data(thumbModel)
+                        .apply {
+                            if ((thumbModel as? String)?.startsWith("http") == true) {
+                                diskCacheKey("thumb:" + video.path)
+                                memoryCacheKey("thumb:" + video.path)
+                            }
+                        }
                         .crossfade(enable = true)
                         .build(),
                     contentDescription = null,

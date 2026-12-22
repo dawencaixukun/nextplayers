@@ -108,7 +108,6 @@ enum class Setting {
     APPEARANCE,
     MEDIA_LIBRARY,
     CLOUD,
-    PLUGINS,
     PLAYER,
     GESTURES,
     AUDIO,
@@ -140,12 +139,6 @@ private enum class SettingRow(
         descriptionResId = R.string.cloud_storage_description,
         icon = NextIcons.Cloud,
         setting = Setting.CLOUD,
-    ),
-    PLUGINS(
-        titleResId = R.string.plugin_name,
-        descriptionResId = R.string.plugin_description,
-        icon = NextIcons.Puzzle,
-        setting = Setting.PLUGINS,
     ),
     PLAYER(
         titleResId = R.string.player_name,

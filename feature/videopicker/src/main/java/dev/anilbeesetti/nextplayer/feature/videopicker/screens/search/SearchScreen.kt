@@ -219,7 +219,6 @@ internal fun SearchScreenContent(state: SearchUiState, onAction: (SearchUiEvent)
                         contentPadding = updatedScaffoldPadding,
                         onFolderClick = { onAction(SearchUiEvent.OpenFolder(path = it)) },
                         onVideoClick = { onAction(SearchUiEvent.PlayVideo(uri = it)) },
-                        onLoadMore = { onAction(SearchUiEvent.LoadMore) },
                         onVideoLongClick = { video ->
                             // The same long-press menu as the home page: cloud hits offer
                             // rename/delete; a local file needs storage access through the
@@ -439,7 +438,6 @@ private fun SearchResultsContent(
     onFolderClick: (String) -> Unit,
     onVideoClick: (Uri) -> Unit,
     onVideoLongClick: ((Video) -> Unit)? = null,
-    onLoadMore: () -> Unit = {},
 ) {
     val focusState = rememberRestorableFocusState()
     AnimatedVisibility(
@@ -503,7 +501,6 @@ private fun SearchResultsContent(
                 showHeaders = true,
                 thumbOverrides = cloudThumbs,
                 contentPadding = contentPadding,
-                onLoadMore = onLoadMore,
             )
         }
     }

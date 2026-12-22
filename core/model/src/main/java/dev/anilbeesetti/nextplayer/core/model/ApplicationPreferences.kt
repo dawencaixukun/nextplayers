@@ -33,9 +33,6 @@ data class ApplicationPreferences(
     /** OFF hides local videos and folders so only OpenList content is visible. */
     val showLocalVideos: Boolean = true,
 
-    /** Installed plugin id when the home feed is switched to a plugin source; null = local/OpenList. */
-    val pluginSourceId: String? = null,
-
     val newVideoThresholdDays: Int = 7,
 
     // Thumbnail generation

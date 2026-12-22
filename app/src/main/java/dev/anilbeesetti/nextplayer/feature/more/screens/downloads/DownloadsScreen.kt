@@ -28,7 +28,6 @@ import dev.anilbeesetti.nextplayer.core.database.entities.DOWNLOAD_STATUS_DONE
 import dev.anilbeesetti.nextplayer.core.database.entities.DOWNLOAD_STATUS_FAILED
 import dev.anilbeesetti.nextplayer.core.database.entities.DOWNLOAD_STATUS_RUNNING
 import dev.anilbeesetti.nextplayer.core.database.entities.DownloadTaskEntity
-import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.components.NextTopAppBar
 import dev.anilbeesetti.nextplayer.core.ui.designsystem.NextIcons
 
@@ -151,9 +150,25 @@ private fun DownloadRow(
         }
         if (task.status == DOWNLOAD_STATUS_RUNNING && task.totalBytes > 0) {
             LinearProgressIndicator(
-                progress = { (task.downloadedBytes * 100f / task.totalBytes) },
+                progress = {
+                    downloadProgressFraction(
+                        downloadedBytes = task.downloadedBytes,
+                        totalBytes = task.totalBytes,
+                    )
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
     }
 }
+
+/** Material progress indicators take a 0..1 fraction, not a 0..100 percentage. */
+internal fun downloadProgressFraction(downloadedBytes: Long, totalBytes: Long): Float =
+    if (totalBytes <= 0L) {
+        0f
+    } else {
+        (downloadedBytes.toFloat() / totalBytes.toFloat()).coerceIn(
+            minimumValue = 0f,
+            maximumValue = 1f,
+        )
+    }

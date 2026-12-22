@@ -9,8 +9,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
-import dev.anilbeesetti.nextplayer.core.data.openlist.OpenListApi
-import dev.anilbeesetti.nextplayer.core.data.repository.OpenListAccountRepository
+import dev.anilbeesetti.nextplayer.core.data.repository.OpenListIndexRepository
 import dev.anilbeesetti.nextplayer.core.database.dao.DownloadDao
 import dev.anilbeesetti.nextplayer.core.database.entities.DOWNLOAD_STATUS_DONE
 import dev.anilbeesetti.nextplayer.core.database.entities.DOWNLOAD_STATUS_FAILED
@@ -20,15 +19,17 @@ import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import org.koin.mp.KoinPlatformTools
 
 /**
  * Streams one raw URL to files/offline/<account>/<path> with byte-level resume.
  *
- * Uses HttpURLConnection on purpose, matching [OpenListApi]: no HTTP client is added to the
- * module for something the platform already does. Progress is written back to the row every
+ * Uses HttpURLConnection on purpose: no HTTP client is added to the module for something the
+ * platform already does. Progress is written back to the row every
  * [PROGRESS_STEP_BYTES] so a killed process resumes from a fresh checkpoint.
  */
 class VideoDownloadWorker(context: Context, params: WorkerParameters) :
@@ -38,27 +39,43 @@ class VideoDownloadWorker(context: Context, params: WorkerParameters) :
     ) {
 
     override suspend fun doWork(): Result {
-        val koin = KoinPlatformTools.defaultContext().get()
-        // Class-literal lookup keeps the compile-time Koin verifier (cross-module
-        // definition) out of the way while resolving the same definition at runtime.
-        val dao: DownloadDao = koin.get(DownloadDao::class)
-        val accounts = koin.get<OpenListAccountRepository>()
         val taskId = inputData.getString(KEY_TASK_ID) ?: return Result.failure()
-        val task = dao.byId(taskId) ?: return Result.failure()
+        val dao = runCatching {
+            val koin = KoinPlatformTools.defaultContext().get()
+            // Class-literal lookup keeps the compile-time Koin verifier (cross-module
+            // definition) out of the way while resolving the same definition at runtime.
+            koin.get<DownloadDao>(DownloadDao::class)
+        }.getOrElse { error ->
+            if (error is CancellationException) throw error
+            return Result.failure()
+        }
+        val task = runCatching { dao.byId(taskId) }
+            .getOrElse { error ->
+                if (error is CancellationException) throw error
+                return Result.failure()
+            }
+            ?: return Result.failure()
 
-        ensureChannel(applicationContext)
-        setForeground(
-            ForegroundInfo(
-                NOTIFICATION_ID_BASE + (task.hashCode() and 0xFFFF),
-                notification(
-                    applicationContext,
-                    displayName(task),
-                    task.downloadedBytes,
-                    task.totalBytes,
+        // A regular WorkManager job can start after the app has moved to the background, where
+        // Android may refuse to promote it to a foreground service. That must not kill the app:
+        // keep downloading as ordinary background work and let WorkManager reschedule if needed.
+        runCatching {
+            ensureChannel(applicationContext)
+            setForeground(
+                ForegroundInfo(
+                    NOTIFICATION_ID_BASE + (task.hashCode() and 0xFFFF),
+                    notification(
+                        applicationContext,
+                        displayName(task),
+                        task.downloadedBytes,
+                        task.totalBytes,
+                    ),
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
                 ),
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
-            ),
-        )
+            )
+        }.onFailure { error ->
+            if (error is CancellationException) throw error
+        }
         markStatus(
             dao,
             taskId,
@@ -66,54 +83,49 @@ class VideoDownloadWorker(context: Context, params: WorkerParameters) :
             error = null,
         )
 
-        val account = accounts.byId(task.accountId)
-        if (account == null) {
-            markStatus(
-                dao,
-                taskId,
-                DOWNLOAD_STATUS_FAILED,
-                error = "账号不存在",
-            )
-            return Result.failure()
-        }
-
         val file = File(task.localPath)
-        file.parentFile?.mkdirs()
         val part = File(file.path + ".part")
         var downloaded = if (part.exists()) task.downloadedBytes else 0L
+        var connection: HttpURLConnection? = null
         return try {
-            val raw = withContext(Dispatchers.IO) {
-                OpenListApi(
-                    account.baseUrl,
-                    account.token,
-                ).resolve(task.remotePath).rawUrl
+            file.parentFile?.mkdirs()
+            val indexRepository = KoinPlatformTools.defaultContext().get()
+                .get<OpenListIndexRepository>()
+            // Resolve through the index repository so an expired token is refreshed and a
+            // relative/sign-bearing raw URL is handled exactly like playback.
+            val raw = indexRepository.playbackUrl(
+                accountId = task.accountId,
+                path = task.remotePath,
+            )
+            if (raw.isNullOrBlank()) {
+                throw IllegalStateException("无法获取下载地址（账号或登录状态已失效）")
             }
-            if (raw.isNullOrBlank()) throw IllegalStateException("raw_url 为空")
 
-            val connection = withContext(Dispatchers.IO) {
-                val connection = URL(raw).openConnection() as HttpURLConnection
-                connection.connectTimeout = 20_000
-                connection.readTimeout = 60_000
+            val openedConnection = withContext(Dispatchers.IO) {
+                val opened = URL(raw).openConnection() as HttpURLConnection
+                connection = opened
+                opened.connectTimeout = 20_000
+                opened.readTimeout = 60_000
                 if (downloaded > 0) {
-                    connection.setRequestProperty(
+                    opened.setRequestProperty(
                         "Range",
                         "bytes=" + downloaded + "-",
                     )
                 }
-                connection.connect()
-                connection
+                opened.connect()
+                opened
             }
-            if (connection.responseCode !in 200..299) {
-                throw IllegalStateException("HTTP " + connection.responseCode)
+            if (openedConnection.responseCode !in 200..299) {
+                throw IllegalStateException("HTTP " + openedConnection.responseCode)
             }
-            val partial = connection.responseCode == 206
+            val partial = openedConnection.responseCode == 206
             if (!partial) downloaded = 0
-            val total = connection.contentLengthLong.takeIf { it > 0 }
+            val total = openedConnection.contentLengthLong.takeIf { it > 0 }
                 ?.let { if (partial) it + downloaded else it }
                 ?: task.totalBytes
 
             withContext(Dispatchers.IO) {
-                connection.inputStream.use { input ->
+                openedConnection.inputStream.use { input ->
                     FileOutputStream(
                         part,
                         partial,
@@ -139,15 +151,18 @@ class VideoDownloadWorker(context: Context, params: WorkerParameters) :
                                     total,
                                     System.currentTimeMillis(),
                                 )
-                                NotificationManagerCompat.from(applicationContext).notify(
-                                    NOTIFICATION_ID_BASE + (task.hashCode() and 0xFFFF),
-                                    notification(
-                                        applicationContext,
-                                        displayName(task),
-                                        downloaded,
-                                        total,
-                                    ),
-                                )
+                                // A denied notification permission must not fail the download.
+                                runCatching {
+                                    NotificationManagerCompat.from(applicationContext).notify(
+                                        NOTIFICATION_ID_BASE + (task.hashCode() and 0xFFFF),
+                                        notification(
+                                            applicationContext,
+                                            displayName(task),
+                                            downloaded,
+                                            total,
+                                        ),
+                                    )
+                                }
                             }
                         }
                     }
@@ -170,6 +185,14 @@ class VideoDownloadWorker(context: Context, params: WorkerParameters) :
                 error = null,
             )
             Result.failure()
+        } catch (e: CancellationException) {
+            markStatus(
+                dao,
+                taskId,
+                DOWNLOAD_STATUS_PAUSED,
+                error = null,
+            )
+            throw e
         } catch (t: Throwable) {
             if (isStopped) {
                 markStatus(
@@ -188,20 +211,27 @@ class VideoDownloadWorker(context: Context, params: WorkerParameters) :
                 )
                 Result.failure()
             }
+        } finally {
+            connection?.disconnect()
         }
     }
 
     private class PausedException : RuntimeException()
 
-    private suspend fun markStatus(dao: DownloadDao, taskId: String, status: Int, error: String?) =
-        withContext(Dispatchers.IO) {
-            dao.updateStatus(
-                taskId,
-                status,
-                error,
-                System.currentTimeMillis(),
-            )
+    private suspend fun markStatus(dao: DownloadDao, taskId: String, status: Int, error: String?) {
+        // Status bookkeeping must never turn a handled download failure into an app crash,
+        // including when the worker coroutine has already been cancelled for a pause.
+        withContext(NonCancellable + Dispatchers.IO) {
+            runCatching {
+                dao.updateStatus(
+                    taskId,
+                    status,
+                    error,
+                    System.currentTimeMillis(),
+                )
+            }
         }
+    }
 
     private fun displayName(
         task: dev.anilbeesetti.nextplayer.core.database.entities.DownloadTaskEntity,

@@ -11,6 +11,7 @@ import dev.anilbeesetti.nextplayer.core.database.entities.NetworkIndexStateEntit
 import dev.anilbeesetti.nextplayer.core.model.Folder
 import dev.anilbeesetti.nextplayer.core.model.Video
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -98,6 +99,9 @@ class OpenListIndexRepository(
     private var thumbCacheAccountId: Long = 0L
 
     private data class CachedThumb(val thumb: String, val fetchedAt: Long)
+
+    /** Stale-but-usable poster URLs refresh here so a page never waits on OpenList. */
+    private val thumbRefreshScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val videoExtensions = setOf(
         "mp4",
@@ -204,8 +208,39 @@ class OpenListIndexRepository(
      * the remaining rows are resolved one by one. New values are written back so the next launch
      * starts from the fresh URL. Rows without any thumbnail are left alone: drivers such as Quark
      * do not expose previews at all, and probing them would add one request per card.
+     *
+     * A stale URL that has not actually expired yet is still loadable, so refreshing it must not
+     * block the page: the cards render with the current URL (Coil serves them from its stable
+     * per-path cache key) and the renewed URLs land in the index for the next page. Only URLs
+     * already at/past expiry block, because those would render as broken posters.
      */
-    suspend fun refreshThumbnails(rows: List<OpenListVideoRow>): List<OpenListVideoRow> =
+    suspend fun refreshThumbnails(rows: List<OpenListVideoRow>): List<OpenListVideoRow> {
+        val now = System.currentTimeMillis()
+        val pending = rows.filter { row ->
+            !row.thumb.isNullOrBlank() && thumbNeedsRefresh(row, now)
+        }
+        if (pending.isEmpty()) return rows
+        val anyExpired = pending.any { row -> thumbExpired(row, now) }
+        if (!anyExpired) {
+            thumbRefreshScope.launch {
+                runCatching { refreshThumbnailsBlocking(rows) }
+            }
+            return rows
+        }
+        return refreshThumbnailsBlocking(rows)
+    }
+
+    /** True when the signed URL is already dead or dies within the safety margin. */
+    private fun thumbExpired(row: OpenListVideoRow, now: Long): Boolean {
+        val expiresAt = Regex("[?&]exp=(\\d+)").find(row.thumb.orEmpty())
+            ?.groupValues?.getOrNull(1)?.toLongOrNull()
+            ?.times(1000L) ?: return false
+        return now >= expiresAt - THUMB_EXPIRY_MARGIN_MS
+    }
+
+    private suspend fun refreshThumbnailsBlocking(
+        rows: List<OpenListVideoRow>,
+    ): List<OpenListVideoRow> =
         withContext(Dispatchers.IO) {
             if (rows.isEmpty()) return@withContext rows
             val account = accounts.activeAccount() ?: return@withContext rows
@@ -236,67 +271,82 @@ class OpenListIndexRepository(
                 client
             }
             val resolvePermit = Semaphore(6)
-            pending.groupBy { row -> row.video.parentPath }.forEach { (parent, group) ->
-                if (parent.isNotBlank()) {
-                    // One refreshed page usually covers the whole visible directory. Cache every
-                    // URL it returns so scrolling through the same folder stays free.
-                    var listed = runCatching {
-                        client.list(
-                            path = parent,
-                            page = 1,
-                            perPage = PAGE_SIZE,
-                            refresh = true,
-                        )
-                    }
-                    if (listed.isFailure && listed.exceptionOrNull().isExpiredToken()) {
-                        client = refreshedClient()
-                        listed = runCatching {
-                            client.list(
-                                path = parent,
-                                page = 1,
-                                perPage = PAGE_SIZE,
-                                refresh = true,
-                            )
-                        }
-                    }
-                    val page = listed.getOrNull()
-                    page?.first?.forEach { entry ->
-                        val thumb = entry.thumb
-                        if (!thumb.isNullOrBlank()) {
-                            thumbCache[entry.path] = CachedThumb(
-                                thumb = upsizeGoogleThumb(thumb),
-                                fetchedAt = now,
-                            )
-                        }
-                    }
-                }
-                val missing = group.filter { row -> thumbCache[row.video.path] == null }
-                coroutineScope {
-                    missing.map { row ->
-                        async {
-                            var resolved = runCatching {
-                                resolvePermit.withPermit {
-                                    client.resolve(row.video.path).thumb
+            // Directory refreshes run in parallel: a page spanning many folders used to pay
+            // one serial OpenList round trip (up to the 20s timeout) per folder.
+            val listPermit = Semaphore(4)
+            coroutineScope {
+                pending.groupBy { row -> row.video.parentPath }.map { (parent, group) ->
+                    async {
+                        listPermit.withPermit {
+                            if (parent.isNotBlank()) {
+                                // One refreshed page usually covers the whole visible
+                                // directory. Cache every URL it returns so scrolling
+                                // through the same folder stays free.
+                                var listed = runCatching {
+                                    client.list(
+                                        path = parent,
+                                        page = 1,
+                                        perPage = PAGE_SIZE,
+                                        refresh = true,
+                                    )
                                 }
-                            }
-                            if (resolved.isFailure && resolved.exceptionOrNull().isExpiredToken()) {
-                                client = refreshedClient()
-                                resolved = runCatching {
-                                    resolvePermit.withPermit {
-                                        client.resolve(row.video.path).thumb
+                                if (listed.isFailure &&
+                                    listed.exceptionOrNull().isExpiredToken()
+                                ) {
+                                    client = refreshedClient()
+                                    listed = runCatching {
+                                        client.list(
+                                            path = parent,
+                                            page = 1,
+                                            perPage = PAGE_SIZE,
+                                            refresh = true,
+                                        )
+                                    }
+                                }
+                                listed.getOrNull()?.first?.forEach { entry ->
+                                    val thumb = entry.thumb
+                                    if (!thumb.isNullOrBlank()) {
+                                        thumbCache[entry.path] = CachedThumb(
+                                            thumb = upsizeGoogleThumb(thumb),
+                                            fetchedAt = now,
+                                        )
                                     }
                                 }
                             }
-                            val thumb = resolved.getOrNull()
-                            if (!thumb.isNullOrBlank()) {
-                                thumbCache[row.video.path] = CachedThumb(
-                                    thumb = upsizeGoogleThumb(thumb),
-                                    fetchedAt = now,
-                                )
+                            val missing = group.filter { row ->
+                                thumbCache[row.video.path] == null
+                            }
+                            coroutineScope {
+                                missing.map { row ->
+                                    async {
+                                        var resolved = runCatching {
+                                            resolvePermit.withPermit {
+                                                client.resolve(row.video.path).thumb
+                                            }
+                                        }
+                                        if (resolved.isFailure &&
+                                            resolved.exceptionOrNull().isExpiredToken()
+                                        ) {
+                                            client = refreshedClient()
+                                            resolved = runCatching {
+                                                resolvePermit.withPermit {
+                                                    client.resolve(row.video.path).thumb
+                                                }
+                                            }
+                                        }
+                                        val thumb = resolved.getOrNull()
+                                        if (!thumb.isNullOrBlank()) {
+                                            thumbCache[row.video.path] = CachedThumb(
+                                                thumb = upsizeGoogleThumb(thumb),
+                                                fetchedAt = now,
+                                            )
+                                        }
+                                    }
+                                }.awaitAll()
                             }
                         }
-                    }.awaitAll()
-                }
+                    }
+                }.awaitAll()
             }
             val freshAt = System.currentTimeMillis()
             rows.map { row ->
@@ -480,21 +530,37 @@ class OpenListIndexRepository(
     /** Resolves a fresh, signed playback URL for one indexed path. */
     suspend fun playbackUrl(path: String): String? = withContext(Dispatchers.IO) {
         val account = accounts.activeAccount() ?: return@withContext null
-        runCatching {
-            val entry = api(account).resolve(path)
-            val raw = entry.rawUrl ?: return@runCatching null
-            val absolute = if (raw.startsWith("http")) {
-                raw
-            } else {
-                account.baseUrl.trimEnd('/') + raw
-            }
-            val sign = entry.sign
-            if (sign.isNullOrBlank() || absolute.contains("sign=")) {
-                absolute
-            } else {
-                absolute + (if (absolute.contains('?')) "&" else "?") + "sign=" + sign
-            }
-        }.getOrNull()
+        playbackUrl(account = account, path = path)
+    }
+
+    /** Resolves a playback URL for a specific account, even if it is no longer active. */
+    suspend fun playbackUrl(accountId: Long, path: String): String? =
+        withContext(Dispatchers.IO) {
+            val account = accounts.byId(accountId) ?: return@withContext null
+            playbackUrl(account = account, path = path)
+        }
+
+    private suspend fun playbackUrl(account: OpenListAccount, path: String): String? {
+        // History and downloads can be tapped long after the saved token expires. Refresh and
+        // retry once here, instead of silently doing nothing until some other screen happens
+        // to renew the token.
+        val entry = resolveWithRefreshedToken(
+            initialToken = account.token,
+            refreshToken = { refreshToken(account) },
+            resolve = { token -> api(account = account, token = token).resolve(path) },
+        ) ?: return null
+        val raw = entry.rawUrl ?: return null
+        val absolute = if (raw.startsWith("http")) {
+            raw
+        } else {
+            account.baseUrl.trimEnd('/') + raw
+        }
+        val sign = entry.sign
+        return if (sign.isNullOrBlank() || absolute.contains("sign=")) {
+            absolute
+        } else {
+            absolute + (if (absolute.contains('?')) "&" else "?") + "sign=" + sign
+        }
     }
 
     /**
@@ -1192,7 +1258,7 @@ class OpenListIndexRepository(
         private const val GROUP_OFFSET = 100_000
 
         /** Signed preview URLs live for a few hours; refresh a visible card before it dies. */
-        private const val THUMB_REFRESH_INTERVAL_MS = 30 * 60 * 1000L
+        private const val THUMB_REFRESH_INTERVAL_MS = 4 * 60 * 60 * 1000L
         private const val THUMB_EXPIRY_MARGIN_MS = 5 * 60 * 1000L
         private val PARTIAL_SCAN_STATUSES = setOf(
             "IDLE",
@@ -1214,20 +1280,20 @@ class OpenListIndexRepository(
             url.contains("googleusercontent.com") ->
                 Regex("=(?:s|w)\\d+(?:-c)?$").replace(
                     url,
-                    "=w1280",
+                    "=w640",
                 )
 
-            // mediap keeps the source aspect ratio, so a 1280x720 request returns a full-width
+            // mediap keeps the source aspect ratio, so a 640x360 request returns a full-width
             // 16:9 frame instead of a 176px stamp that has to be blown up on screen.
             url.contains("mediap.svc.ms") ->
                 url
                     .replace(
                         Regex("width=\\d+"),
-                        "width=1280",
+                        "width=640",
                     )
                     .replace(
                         Regex("height=\\d+"),
-                        "height=720",
+                        "height=360",
                     )
 
             else -> url
@@ -1287,4 +1353,35 @@ class OpenListIndexRepository(
             }
         }
     }
+}
+
+/**
+ * Resolves one OpenList entry, refreshing an expired token and retrying exactly once.
+ *
+ * Returning null for ordinary failures lets callers keep their existing "could not resolve"
+ * handling, while cancellation still propagates to the owning coroutine.
+ */
+internal suspend fun resolveWithRefreshedToken(
+    initialToken: String,
+    refreshToken: suspend () -> String,
+    resolve: suspend (String) -> OpenListEntry,
+): OpenListEntry? {
+    val first = runCatching { resolve(initialToken) }
+    first.getOrNull()?.let { return it }
+    val error = first.exceptionOrNull()
+    if (error is CancellationException) throw error
+    if (error !is OpenListException || !error.message.orEmpty().contains("401")) return null
+
+    val freshToken = runCatching { refreshToken() }
+        .getOrElse { refreshError ->
+            if (refreshError is CancellationException) throw refreshError
+            return null
+        }
+    if (freshToken.isBlank() || freshToken == initialToken) return null
+
+    return runCatching { resolve(freshToken) }
+        .getOrElse { retryError ->
+            if (retryError is CancellationException) throw retryError
+            null
+        }
 }

@@ -37,9 +37,6 @@ import dev.anilbeesetti.nextplayer.core.model.PlaylistType
 import dev.anilbeesetti.nextplayer.core.model.Sort
 import dev.anilbeesetti.nextplayer.core.model.Video
 import dev.anilbeesetti.nextplayer.core.model.findClosestFolder
-import dev.anilbeesetti.nextplayer.core.plugin.PluginFeed
-import dev.anilbeesetti.nextplayer.core.plugin.PluginItem
-import dev.anilbeesetti.nextplayer.core.plugin.PluginPage
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.base.DataState
 import dev.anilbeesetti.nextplayer.core.ui.base.MviViewModel
@@ -49,7 +46,6 @@ import dev.anilbeesetti.nextplayer.feature.videopicker.state.OpenListFeed
 import dev.anilbeesetti.nextplayer.feature.videopicker.state.SelectionItem
 import java.io.File
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -60,7 +56,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.koin.core.annotation.InjectedParam
 import org.koin.core.annotation.KoinViewModel
 
@@ -115,10 +110,6 @@ class MediaPickerViewModel(
     private var cloudScanJob: Job? = null
     private val cloudFeed = OpenListFeed(openListIndexRepository)
 
-    /** Active plugin feed, set when the home source is switched to an installed plugin. */
-    private var pluginFeed: PluginFeed? = null
-    private var pluginPage = 1
-
     private companion object {
         const val SCAN_INTERVAL_MS = 6 * 60 * 60 * 1000L
     }
@@ -134,13 +125,8 @@ class MediaPickerViewModel(
         }
         collectPreferences()
         collectPlaylists()
-        refreshPluginSources()
         if (folderPath == null) {
-            if (stateInternal.value.preferences.pluginSourceId != null) {
-                startPluginFeed()
-            } else {
-                startCloud()
-            }
+            startCloud()
         }
     }
 
@@ -154,28 +140,13 @@ class MediaPickerViewModel(
 
             is MediaPickerAction.OnSettingsClick -> output.openSettings()
 
-            is MediaPickerAction.OnCloudLoadMore ->
-                if (pluginFeed != null) pluginLoadMore() else loadMoreCloud()
+            is MediaPickerAction.OnCloudLoadMore -> loadMoreCloud()
 
-            is MediaPickerAction.OnCloudFolderClick ->
-                if (pluginFeed !=
-                    null
-                ) {
-                    pluginOpen(action.path)
-                } else {
-                    openCloudFolder(path = action.path)
-                }
+            is MediaPickerAction.OnCloudFolderClick -> openCloudFolder(path = action.path)
 
-            is MediaPickerAction.OnCloudNavigateUp -> if (pluginFeed !=
-                null
-            ) {
-                pluginHome()
-            } else {
-                navigateCloudUp()
-            }
+            is MediaPickerAction.OnCloudNavigateUp -> navigateCloudUp()
 
-            is MediaPickerAction.OnCloudRefresh ->
-                if (pluginFeed != null) pluginHome() else refreshCloud()
+            is MediaPickerAction.OnCloudRefresh -> refreshCloud()
 
             is MediaPickerAction.DownloadSelected -> downloadSelected(action.selectionItems)
 
@@ -349,6 +320,7 @@ class MediaPickerViewModel(
             runCatching { openListIndexRepository.childFolders(under = scope) }
                 .getOrDefault(emptyList())
         }
+        prefetchCloudThumbs(page.first)
         stateInternal.update {
             it.copy(
                 cloudRows = page.first,
@@ -512,6 +484,7 @@ class MediaPickerViewModel(
             }
             return
         }
+        prefetchCloudThumbs(page.first)
         stateInternal.update {
             it.copy(
                 cloudRows = it.cloudRows + page.first,
@@ -519,6 +492,15 @@ class MediaPickerViewModel(
                 cloudEnd = page.second,
             )
         }
+    }
+
+
+    /** Warms the local thumbnail cache for a freshly loaded cloud page. */
+    private fun prefetchCloudThumbs(rows: List<FeedRow>) {
+        thumbnailPrefetcher.prefetchCloud(
+            rows.filterIsInstance<FeedRow.Entry>()
+                .mapNotNull { row -> row.thumb?.let { thumb -> row.video.path to thumb } },
+        )
     }
 
     private fun loadMoreCloud() {
@@ -676,225 +658,7 @@ class MediaPickerViewModel(
         refreshCloud()
     }
 
-    /** Re-scans the installed plugin directories; called when the home screen re-enters. */
-    fun refreshSourcesNow() {
-        refreshPluginSources()
-    }
-
-    /** Installed plugins for the home source switcher. */
-    private fun refreshPluginSources() {
-        val root = File(
-            context.filesDir,
-            "plugins",
-        )
-        val sources = root.listFiles()?.filter { it.isDirectory }?.mapNotNull { dir ->
-            val manifest = runCatching {
-                org.json.JSONObject(
-                    File(
-                        dir,
-                        "manifest.json",
-                    ).readText(),
-                )
-            }.getOrNull() ?: return@mapNotNull null
-            val id = manifest.optString("id").ifBlank { null } ?: return@mapNotNull null
-            PluginSource(
-                id = id,
-                name = manifest.optString(
-                    "name",
-                    dir.name,
-                ),
-            )
-        } ?: emptyList()
-        stateInternal.update { it.copy(pluginSources = sources) }
-    }
-
-    /** Switches the home feed to the installed plugin [sourceId], or back to OpenList when null. */
-    private fun startPluginFeed(
-        sourceId: String? = stateInternal.value.preferences.pluginSourceId,
-    ) {
-        if (sourceId == null) return
-        viewModelScope.launch {
-            val feed = withContext(Dispatchers.IO) {
-                runCatching {
-                    val dir = File(
-                        File(
-                            context.filesDir,
-                            "plugins",
-                        ),
-                        sourceId,
-                    )
-                    if (!dir.isDirectory) null else PluginFeed(dir)
-                }
-            }
-            if (feed.getOrNull() == null) {
-                val root = File(
-                    context.filesDir,
-                    "plugins",
-                )
-                val detail =
-                    feed.exceptionOrNull()?.let { it::class.simpleName + ": " + it.message }
-                        ?: "未知加载失败"
-                stateInternal.update { it.copy(cloudError = "插件加载失败：$sourceId ($detail)") }
-                return@launch
-            }
-            pluginFeed = feed.getOrNull()
-            pluginHome()
-        }
-    }
-
-    /** Rebuilds the plugin feed from the home/root listing. */
-    private fun pluginHome() {
-        val feed = pluginFeed ?: return
-        pluginPage = 1
-        stateInternal.update {
-            it.copy(
-                cloudFolderPath = null,
-                cloudLoading = true,
-                cloudError = null,
-            )
-        }
-        viewModelScope.launch {
-            val page = withContext(Dispatchers.IO) {
-                runCatching { feed.home() }
-            }.getOrElse { error ->
-                stateInternal.update {
-                    it.copy(
-                        cloudLoading = false,
-                        cloudError =
-                            error.message ?: "插件加载失败",
-                    )
-                }
-                return@launch
-            }
-            val (folders, rows) = splitPluginItems(
-                page.items,
-                feed.meta.id,
-            )
-            stateInternal.update {
-                it.copy(
-                    cloudFolders = folders,
-                    cloudRows = rows,
-                    cloudEnd = true,
-                    cloudLoading = false,
-                    cloudScrollKey = it.cloudScrollKey + 1,
-                )
-            }
-        }
-    }
-
-    /** Lists one plugin category path, resetting the page counter. */
-    private fun pluginOpen(path: String) {
-        pluginFeed ?: return
-        pluginPage = 1
-        stateInternal.update {
-            it.copy(
-                cloudFolderPath = path,
-                cloudLoading = true,
-                cloudError = null,
-            )
-        }
-        viewModelScope.launch { pluginFetchPage() }
-    }
-
-    private fun pluginLoadMore() {
-        if (stateInternal.value.cloudLoading || stateInternal.value.cloudEnd) return
-        stateInternal.update { it.copy(cloudLoading = true) }
-        pluginPage++
-        viewModelScope.launch { pluginFetchPage(append = true) }
-    }
-
-    private suspend fun pluginFetchPage(append: Boolean = false) {
-        val feed = pluginFeed ?: return
-        val path = stateInternal.value.cloudFolderPath
-        val page = withContext(Dispatchers.IO) {
-            runCatching {
-                if (path.isNullOrBlank()) {
-                    PluginPage(
-                        feed.home().items,
-                        hasMore = false,
-                    )
-                } else {
-                    feed.browse(
-                        path,
-                        pluginPage,
-                    )
-                }
-            }
-        }.getOrElse { error ->
-            stateInternal.update {
-                it.copy(
-                    cloudLoading = false,
-                    cloudError =
-                        error.message ?: "加载失败",
-                )
-            }
-            return
-        }
-        stateInternal.update { current ->
-            val (folders, rows) = splitPluginItems(
-                page.items,
-                feed.meta.id,
-            )
-            current.copy(
-                cloudFolders = if (append) current.cloudFolders + folders else folders,
-                cloudRows = if (append) current.cloudRows + rows else rows,
-                cloudEnd = !page.hasMore,
-                cloudLoading = false,
-            )
-        }
-    }
-
-    /** Splits plugin items into folder cards and video card rows. */
-    private fun splitPluginItems(
-        items: List<PluginItem>,
-        pluginId: String,
-    ): Pair<List<Folder>, List<FeedRow.Entry>> {
-        val folders = items.filter { it.isDir }.map {
-            Folder(
-                path = it.path,
-                name = it.title,
-                dateModified = 0L,
-            )
-        }
-        val rows = items.filter { !it.isDir }.map { item -> item.toRow(pluginId) }
-        return folders to rows
-    }
-
-    /** Maps a plugin entry onto the shared cloud card model. */
-    private fun PluginItem.toRow(pluginId: String): FeedRow.Entry = FeedRow.Entry(
-        video = Video(
-            id = (pluginId + path).hashCode().toLong(),
-            path = "plugin://$pluginId$path",
-            uriString = "plugin://$pluginId$path",
-            duration = 0L,
-            nameWithExtension = title,
-            width = 0,
-            height = 0,
-            size = 0L,
-        ),
-        thumb = thumb,
-        rotation = 0,
-        groupSeq = 0,
-    )
-
     private fun playCloudVideo(video: Video) {
-        val feed = pluginFeed
-        if (feed != null) {
-            viewModelScope.launch {
-                val source = withContext(Dispatchers.IO) {
-                    runCatching {
-                        feed.stream(video.path.removePrefix("plugin://" + feed.meta.id))
-                    }
-                }.getOrNull()
-                val url = source?.url
-                if (url.isNullOrBlank()) {
-                    stateInternal.update { it.copy(cloudError = "无法解析播放地址：" + video.displayName) }
-                } else {
-                    output.playVideo(url.toUri())
-                }
-            }
-            return
-        }
         viewModelScope.launch {
             // Going through the history repository also stores which cloud row this signed URL
             // belongs to, so the player can save and resume the position for it.
@@ -929,25 +693,7 @@ class MediaPickerViewModel(
                 // rebuild the feed; otherwise "文件夹" would still show a flat video wall.
                 val modeChanged = previous.mediaViewMode != preferences.mediaViewMode
                 if ((sortChanged || modeChanged) && folderPath == null) {
-                    if (pluginFeed != null) pluginHome() else reloadCloudFromTop()
-                }
-                val previousSource = previous.pluginSourceId
-                val newSource = preferences.pluginSourceId
-                if (previousSource != newSource && folderPath == null) {
-                    // Drop the old source's rows immediately so the stale feed never shows.
-                    stateInternal.update {
-                        it.copy(
-                            cloudRows = emptyList(),
-                            cloudFolders = emptyList(),
-                            cloudEnd = true,
-                        )
-                    }
-                    if (newSource != null) {
-                        startPluginFeed()
-                    } else {
-                        pluginFeed = null
-                        startCloud()
-                    }
+                    reloadCloudFromTop()
                 }
             }
         }
@@ -1345,8 +1091,6 @@ data class MediaPickerUiState(
     val cloudAccounts: List<OpenListAccount> = emptyList(),
     /** Id of the server the feed currently reads, or 0 when nothing is bound. */
     val activeCloudAccountId: Long = 0L,
-    /** Installed plugins for the source switcher chips. */
-    val pluginSources: List<PluginSource> = emptyList(),
     val cloudConnection: OpenListConnection = OpenListConnection(
         "",
         "",
@@ -1359,10 +1103,6 @@ data class MediaPickerUiState(
             (mediaDataState as? DataState.Success)?.value?.folders?.findClosestFolder(video.path)
         }
 }
-
-/** One entry of the home source switcher: an installed plugin. */
-@Stable
-data class PluginSource(val id: String, val name: String)
 
 @Stable
 data class AddToPlaylistState(

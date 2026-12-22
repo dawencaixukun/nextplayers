@@ -321,6 +321,14 @@ private fun ThumbnailView(
             AsyncImage(
                 model = ImageRequest.Builder(context = context)
                     .data(thumbModel ?: video.uriString)
+                    // Signed poster URLs rotate on every refresh; key the caches by the
+                    // stable cloud path so a renewed URL does not bust Coil's disk cache.
+                    .apply {
+                        if ((thumbModel as? String)?.startsWith("http") == true) {
+                            diskCacheKey("thumb:" + video.path)
+                            memoryCacheKey("thumb:" + video.path)
+                        }
+                    }
                     .crossfade(enable = true)
                     .build(),
                 contentDescription = null,

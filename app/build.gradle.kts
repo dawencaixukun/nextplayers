@@ -49,7 +49,15 @@ android {
         }
 
         getByName("debug") {
-            isDebuggable = true
+            // Local test builds: debuggable Compose builds stutter badly in
+            // transition animations, so ship the debug package optimized.
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             applicationIdSuffix = ".debug"
             // Keep the product name on the launcher; "Next Player Debug" is a build artifact.
             resValue(

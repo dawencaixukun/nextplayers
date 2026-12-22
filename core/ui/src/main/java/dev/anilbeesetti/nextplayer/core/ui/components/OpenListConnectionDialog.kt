@@ -1,6 +1,8 @@
 package dev.anilbeesetti.nextplayer.core.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -85,6 +89,9 @@ fun OpenListConnectionDialog(
     var path by remember { mutableStateOf("/") }
     var dirs by remember { mutableStateOf<List<String>>(emptyList()) }
     var picked by remember { mutableStateOf(initialRoots.toSet()) }
+    // Scanning the whole server is a deliberate choice, never the accidental
+    // result of tapping save before picking anything.
+    var wholeServer by remember { mutableStateOf(false) }
 
     // Every time the browsed path changes, ask the server for its sub-directories.
     LaunchedEffect(
@@ -144,15 +151,42 @@ fun OpenListConnectionDialog(
                     }
 
                     Step.DIRECTORIES -> {
-                        Text(
-                            text = "当前目录：" + path,
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                        if (path != "/") {
-                            TextButton(onClick = { path = parentOf(path) }) {
-                                Text("返回上一级")
+                        // Breadcrumb: every level is one tap away, no getting lost.
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(state = rememberScrollState()),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            val segments = path.split('/').filter { it.isNotBlank() }
+                            TextButton(onClick = { path = "/" }) { Text("根目录") }
+                            var accumulated = ""
+                            segments.forEach { segment ->
+                                accumulated += "/" + segment
+                                val target = accumulated
+                                Text(text = "›", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                TextButton(onClick = { path = target }) { Text(segment) }
                             }
                         }
+                        Text(
+                            text = "勾选要列出的目录，点目录名进入子目录。",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = if (picked.isEmpty()) {
+                                "还没选择目录"
+                            } else {
+                                "已选 " + picked.size + " 个目录"
+                            },
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (picked.isEmpty()) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            },
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
                         if (busy) {
                             Row(
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
@@ -178,6 +212,7 @@ fun OpenListConnectionDialog(
                                     onToggle = {
                                         picked =
                                             if (full in picked) picked - full else picked + full
+                                        if (picked.isNotEmpty()) wholeServer = false
                                     },
                                     onOpen = { path = full },
                                 )
@@ -185,19 +220,22 @@ fun OpenListConnectionDialog(
                         }
                         if (dirs.isEmpty() && !busy) {
                             Text(
-                                text = "这个目录下没有子文件夹，可以把它本身作为索引根。",
+                                text = "这个目录下没有子文件夹，可以勾选它本身作为索引根。",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        TextButton(onClick = { picked = picked + path }) {
-                            Text("把当前目录加入列表")
-                        }
-                        if (picked.isEmpty()) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = path in picked,
+                                onCheckedChange = { checked ->
+                                    picked = if (checked) picked + path else picked - path
+                                    if (picked.isNotEmpty()) wholeServer = false
+                                },
+                            )
                             Text(
-                                text = "不选目录时列出整台服务器：多个网盘各存一份的影片会重复出现。",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                text = "选择当前目录（" + path + "）",
+                                style = MaterialTheme.typography.bodyMedium,
                             )
                         }
                         picked.sorted().forEach { root ->
@@ -206,7 +244,7 @@ fun OpenListConnectionDialog(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = root,
+                                    text = "✓ " + root,
                                     style = MaterialTheme.typography.bodySmall,
                                     modifier = Modifier.weight(1f),
                                 )
@@ -221,6 +259,26 @@ fun OpenListConnectionDialog(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = wholeServer,
+                                onCheckedChange = { checked ->
+                                    wholeServer = checked
+                                    if (checked) picked = emptySet()
+                                },
+                            )
+                            Column {
+                                Text(
+                                    text = "列出整台服务器（不选目录）",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                                Text(
+                                    text = "多个网盘各存一份的影片会重复出现。",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                         if (error != null) {
                             TextButton(onClick = { step = Step.CREDENTIALS }) {
@@ -242,7 +300,8 @@ fun OpenListConnectionDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = !busy,
+                enabled = !busy &&
+                    (step == Step.CREDENTIALS || picked.isNotEmpty() || wholeServer),
                 onClick = {
                     when (step) {
                         Step.CREDENTIALS -> scope.launch {
@@ -276,7 +335,14 @@ fun OpenListConnectionDialog(
                     }
                 },
             ) {
-                Text(if (step == Step.CREDENTIALS) "登录" else "保存并扫描")
+                Text(
+                    when {
+                        step == Step.CREDENTIALS -> "登录"
+                        picked.isNotEmpty() -> "保存并扫描（已选 " + picked.size + " 个）"
+                        wholeServer -> "列出整台服务器并扫描"
+                        else -> "先选择目录"
+                    },
+                )
             }
         },
         dismissButton = {
@@ -293,20 +359,24 @@ private fun DirectoryRow(
     onOpen: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.small)
+            .background(
+                if (checked) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surface
+                },
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        Checkbox(checked = checked, onCheckedChange = { onToggle() })
         Icon(
-            imageVector = if (checked) NextIcons.Check else NextIcons.Folder,
-            contentDescription = if (checked) "已选择" else null,
-            tint = if (checked) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-            modifier = Modifier
-                .size(24.dp)
-                .clickable(onClick = onToggle),
+            imageVector = NextIcons.Folder,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(22.dp),
         )
         Text(
             text = name,
@@ -315,9 +385,17 @@ private fun DirectoryRow(
                 .weight(1f)
                 .clickable(onClick = onOpen)
                 .padding(
-                    horizontal = 12.dp,
-                    vertical = 10.dp,
+                    horizontal = 10.dp,
+                    vertical = 12.dp,
                 ),
+        )
+        Text(
+            text = "›",
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .clickable(onClick = onOpen)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
         )
     }
 }
@@ -326,12 +404,3 @@ private enum class Step { CREDENTIALS, DIRECTORIES }
 
 private fun joinPath(parent: String, name: String): String =
     if (parent.endsWith("/")) parent + name else parent + "/" + name
-
-private fun parentOf(path: String): String {
-    val trimmed = path.trimEnd('/')
-    val cut = trimmed.substringBeforeLast(
-        '/',
-        missingDelimiterValue = "",
-    )
-    return cut.ifBlank { "/" }
-}

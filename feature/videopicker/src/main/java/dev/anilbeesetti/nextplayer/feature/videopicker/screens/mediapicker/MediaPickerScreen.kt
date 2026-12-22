@@ -4,9 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
@@ -23,7 +21,6 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
@@ -37,14 +34,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.ZeroCornerSize
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -66,7 +59,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -140,12 +132,6 @@ fun MediaPickerScreen(viewModel: MediaPickerViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle(
         minActiveState = Lifecycle.State.RESUMED,
     )
-
-    // Re-entering the home screen (e.g. back from settings) re-scans installed plugins
-    // so deleted or newly imported plugins update the source chips.
-    LaunchedEffect(Unit) {
-        viewModel.refreshSourcesNow()
-    }
 
     MediaPickerScreenContent(
         state = state,
@@ -515,21 +501,6 @@ internal fun MediaPickerScreenContent(
                                 state.cloudFolders.isNotEmpty() || state.cloudScanning ||
                                 state.cloudLoading || state.cloudError != null ||
                                 state.cloudVideoCount > 0
-                            if (isFeed && state.pluginSources.isNotEmpty()) {
-                                SourceSwitcherRow(
-                                    sources = state.pluginSources,
-                                    selectedId = state.preferences.pluginSourceId,
-                                    onSelect = { id ->
-                                        onAction(
-                                            MediaPickerAction.UpdateMenu(
-                                                preferences = state.preferences.copy(
-                                                    pluginSourceId = id,
-                                                ),
-                                            ),
-                                        )
-                                    },
-                                )
-                            }
                             if (!hasLocal && !hasCloud) {
                                 // No local library and no bound account: this is a first run, not an
                                 // empty folder, so offer the one action that fills the screen.
@@ -542,64 +513,58 @@ internal fun MediaPickerScreenContent(
                                     NoVideosFound(contentPadding = updatedScaffoldPadding)
                                 }
                             } else if (isFeed) {
-                                Crossfade(
-                                    targetState = state.preferences.pluginSourceId,
-                                    animationSpec = tween(durationMillis = 300),
-                                    label = "sourceFeed",
-                                ) { _ ->
-                                    MediaWaterfallView(
-                                        mediaHolder = holder,
-                                        recentlyPlayedVideo = state.recentlyPlayedVideo,
-                                        preferences = state.preferences,
-                                        selectionManager = selectionManager,
-                                        contentPadding = updatedScaffoldPadding,
-                                        cloudRows = state.cloudRows,
-                                        cloudLoading = state.cloudLoading,
-                                        cloudScanning = state.cloudScanning,
-                                        cloudScannedDirs = state.cloudScannedDirs,
-                                        continueRows = state.continueRows,
-                                        cloudError = state.cloudError,
-                                        scrollToTopKey = state.cloudScrollKey,
-                                        cloudFolders = state.cloudFolders,
-                                        cloudFolderPath = state.cloudFolderPath,
-                                        onFolderClick = {
-                                            onAction(
-                                                MediaPickerAction.OnFolderClick(folderPath = it),
-                                            )
-                                        },
-                                        onVideoClick = {
-                                            onAction(MediaPickerAction.OnPlayVideo(uri = it))
-                                        },
-                                        onCloudVideoClick = {
-                                            onAction(
-                                                MediaPickerAction.OnCloudVideoClick(video = it),
-                                            )
-                                        },
-                                        onCloudVideoLongClick = {
-                                            selectionManager.selectVideo(it)
-                                        },
-                                        onLoadMoreCloud = {
-                                            onAction(MediaPickerAction.OnCloudLoadMore)
-                                        },
-                                        onCloudRefresh = {
-                                            onAction(MediaPickerAction.OnCloudRefresh)
-                                        },
-                                        onCloudConfigure = { showCloudConnectionDialog = true },
-                                        onCloudCancelScan = {
-                                            onAction(MediaPickerAction.OnCloudCancelScan)
-                                        },
-                                        onContinueClick = {
-                                            onAction(
-                                                MediaPickerAction.OnCloudVideoClick(video = it),
-                                            )
-                                        },
-                                        onCloudFolderClick = {
-                                            onAction(
-                                                MediaPickerAction.OnCloudFolderClick(path = it),
-                                            )
-                                        },
-                                    )
-                                }
+                                MediaWaterfallView(
+                                    mediaHolder = holder,
+                                    recentlyPlayedVideo = state.recentlyPlayedVideo,
+                                    preferences = state.preferences,
+                                    selectionManager = selectionManager,
+                                    contentPadding = updatedScaffoldPadding,
+                                    cloudRows = state.cloudRows,
+                                    cloudLoading = state.cloudLoading,
+                                    cloudScanning = state.cloudScanning,
+                                    cloudScannedDirs = state.cloudScannedDirs,
+                                    continueRows = state.continueRows,
+                                    cloudError = state.cloudError,
+                                    scrollToTopKey = state.cloudScrollKey,
+                                    cloudFolders = state.cloudFolders,
+                                    cloudFolderPath = state.cloudFolderPath,
+                                    onFolderClick = {
+                                        onAction(
+                                            MediaPickerAction.OnFolderClick(folderPath = it),
+                                        )
+                                    },
+                                    onVideoClick = {
+                                        onAction(MediaPickerAction.OnPlayVideo(uri = it))
+                                    },
+                                    onCloudVideoClick = {
+                                        onAction(
+                                            MediaPickerAction.OnCloudVideoClick(video = it),
+                                        )
+                                    },
+                                    onCloudVideoLongClick = {
+                                        selectionManager.selectVideo(it)
+                                    },
+                                    onLoadMoreCloud = {
+                                        onAction(MediaPickerAction.OnCloudLoadMore)
+                                    },
+                                    onCloudRefresh = {
+                                        onAction(MediaPickerAction.OnCloudRefresh)
+                                    },
+                                    onCloudConfigure = { showCloudConnectionDialog = true },
+                                    onCloudCancelScan = {
+                                        onAction(MediaPickerAction.OnCloudCancelScan)
+                                    },
+                                    onContinueClick = {
+                                        onAction(
+                                            MediaPickerAction.OnCloudVideoClick(video = it),
+                                        )
+                                    },
+                                    onCloudFolderClick = {
+                                        onAction(
+                                            MediaPickerAction.OnCloudFolderClick(path = it),
+                                        )
+                                    },
+                                )
                             } else {
                                 MediaView(
                                     recentlyPlayedVideo = state.recentlyPlayedVideo,
@@ -1261,37 +1226,6 @@ private fun MediaPickerLoadingPreview() {
                     mediaDataState = DataState.Loading,
                     preferences = ApplicationPreferences(),
                 ),
-            )
-        }
-    }
-}
-
-@Composable
-private fun SourceSwitcherRow(
-    sources: List<PluginSource>,
-    selectedId: String?,
-    onSelect: (String?) -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(
-                horizontal = 16.dp,
-                vertical = 4.dp,
-            ),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        FilterChip(
-            selected = selectedId == null,
-            onClick = { onSelect(null) },
-            label = { Text(text = stringResource(id = R.string.source_openlist)) },
-        )
-        sources.forEach { source ->
-            FilterChip(
-                selected = selectedId == source.id,
-                onClick = { onSelect(source.id) },
-                label = { Text(text = source.name) },
             )
         }
     }
