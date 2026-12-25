@@ -776,13 +776,9 @@ class OpenListIndexRepository(
             return@withContext
         }
         try {
-            // A manual rescan recomputes everything; the incremental path is for the timed
-            // background scan. A pending failure retry must not double up with a manual run.
+            // A pending failure retry must not double up with a manual run.
             retryJob?.cancel()
             if (forceFullScan) dao.clearDirStates(accountId)
-            // In incremental mode untouched directories keep their (older) rows on purpose, so
-            // the wholesale stale sweep would erase exactly the data the checkpoints preserved.
-            val incremental = !forceFullScan && dao.dirStates(accountId).isNotEmpty()
             // A root removed from the settings must not linger in the feed: drop the rows and
             // the state of every source that is no longer configured.
             dao.deleteSourcesAbove(
@@ -835,23 +831,18 @@ class OpenListIndexRepository(
                             error = error.message?.take(300),
                         ),
                     )
-                    if (indexed > 0 && !incremental) {
-                        dao.deleteStaleVideos(
-                            accountId = accountId,
-                            sourceId = sourceId,
-                            before = scanStartedAt,
-                        )
-                    }
+                    // No stale sweep on failure: directories not reached yet still
+                    // hold valid rows that a sweep would erase.
                     scheduleRetry()
                 }.onSuccess {
                     retryAttempt = 0
-                    if (!incremental) {
-                        dao.deleteStaleVideos(
-                            accountId = accountId,
-                            sourceId = sourceId,
-                            before = scanStartedAt,
-                        )
-                    }
+                    // Every directory was listed, so rows this scan did not touch are
+                    // ghosts of renamed/deleted files and must go, manual or not.
+                    dao.deleteStaleVideos(
+                        accountId = accountId,
+                        sourceId = sourceId,
+                        before = scanStartedAt,
+                    )
                     dao.upsertState(
                         state.copy(
                             status = "DONE",
@@ -913,8 +904,8 @@ class OpenListIndexRepository(
         forceFullScan: Boolean,
         progress: (Int, Int) -> Unit,
     ) {
-        // Checkpoint per directory: its "modified" stamp as seen in the parent listing. A child
-        // whose stamp is unchanged is skipped entirely, so a static library rescans in seconds.
+        // Directory checkpoints are still recorded (gone-directory cleanup uses them),
+        // but they no longer gate descent; see the isDir branch below.
         val checkpoints = dao.dirStates(accountId)
             .associate { it.path to it.mtime }
             .toMutableMap()
@@ -928,7 +919,6 @@ class OpenListIndexRepository(
             ),
         )
         dirCounter = 0
-        var skippedDirs = 0
         // Kept rows of skipped directories still own their old group, so new groups must start
         // above the highest one already handed out.
         var groupSeq = maxOf(
@@ -951,6 +941,10 @@ class OpenListIndexRepository(
                         dir,
                         page,
                         PAGE_SIZE,
+                        // A manual refresh must bypass OpenList's directory cache too:
+                        // files renamed outside the app (e.g. in tgb) otherwise keep
+                        // their old names in the cached listing indefinitely.
+                        refresh = forceFullScan,
                     )
                 }.getOrElse { error ->
                     android.util.Log.w(
@@ -973,13 +967,12 @@ class OpenListIndexRepository(
                     if (entry.modified > maxEntryMtime) maxEntryMtime = entry.modified
                     if (entry.isDir) {
                         listedDirs += entry.path
-                        val checkpoint = checkpoints[entry.path]
-                        val unchanged = !forceFullScan &&
-                            checkpoint != null &&
-                            checkpoint == entry.modified &&
-                            entry.modified > 0L
-                        if (unchanged) skippedDirs++
-                        if (depth + 1 <= MAX_DEPTH && !unchanged) {
+                        // Never skip on the folder mtime checkpoint: OneDrive does not
+                        // bump a folder's modified time when a child is renamed, so
+                        // every subfolder looked "unchanged" forever and renames made
+                        // outside the app never reached the index. Listing ~130
+                        // directories is cheap; correctness wins.
+                        if (depth + 1 <= MAX_DEPTH) {
                             queue.add(
                                 Triple(
                                     entry.path,
@@ -1058,8 +1051,7 @@ class OpenListIndexRepository(
         }
         android.util.Log.i(
             "NpCloud",
-            "root " + root + ": dirs=" + dirCounter + " skipped=" + skippedDirs +
-                " videos=" + videoCount,
+            "root " + root + ": dirs=" + dirCounter + " videos=" + videoCount,
         )
     }
 
