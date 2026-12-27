@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -69,8 +68,6 @@ fun MediaView(
     onVideoClick: (Uri) -> Unit,
     /** When set, a long press runs this instead of starting multi-selection (search rename). */
     onVideoLongClick: ((Video) -> Unit)? = null,
-    /** Called when the list nears its end; search uses it to page through plugin results. */
-    onLoadMore: (() -> Unit)? = null,
 ) {
     val haptic = LocalHapticFeedback.current
 
@@ -97,8 +94,6 @@ fun MediaView(
             onFolderClick = onFolderClick,
             onVideoClick = onVideoClick,
             onVideoLongClick = onVideoLongClick,
-            onLoadMoreCloud = { onLoadMore?.invoke() },
-            localPaging = onLoadMore != null,
         )
         return
     }
@@ -137,22 +132,6 @@ fun MediaView(
             MediaLayoutMode.LIST -> 1
             MediaLayoutMode.STAGGERED -> 1
             MediaLayoutMode.GRID -> spans / maxVideos
-        }
-
-        // Plugin results arrive one page at a time, so a fat scroll must ask for the next one.
-        onLoadMore?.let { loadMore ->
-            val lastVisibleIndex by remember(lazyGridState) {
-                derivedStateOf {
-                    lazyGridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
-                }
-            }
-            val totalItems = mediaHolder.folders.size + mediaHolder.videos.size
-            LaunchedEffect(
-                lastVisibleIndex,
-                totalItems,
-            ) {
-                if (totalItems > 0 && lastVisibleIndex >= totalItems - 4) loadMore()
-            }
         }
 
         LazyVerticalGrid(

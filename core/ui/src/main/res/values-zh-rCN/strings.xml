@@ -6,7 +6,6 @@
     <string name="menu">菜单</string>
     <string name="player_name">播放器</string>
     <string name="settings">设置</string>
-    <string name="source_openlist">OpenList</string>
     <string name="cloud_storage">OpenList 设置</string>
     <string name="cloud_storage_description">OpenList 服务器、账号与已索引的目录</string>
     <string name="done">确定</string>

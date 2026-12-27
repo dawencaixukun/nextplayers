@@ -127,8 +127,6 @@ fun MediaWaterfallView(
     onContinueClick: (Video) -> Unit = {},
     onCloudFolderClick: (String) -> Unit = {},
     onVideoLongClick: ((Video) -> Unit)? = null,
-    /** The host pages its own rows (search hits), so local rows may trigger load-more. */
-    localPaging: Boolean = false,
 ) {
     // Inside a cloud directory the local library is out of scope, otherwise both trees mix.
     val insideCloud = cloudFolderPath != null
@@ -177,7 +175,6 @@ fun MediaWaterfallView(
             onCloudVideoClick = onCloudVideoClick,
             onCloudVideoLongClick = onCloudVideoLongClick,
             onLoadMoreCloud = onLoadMoreCloud,
-            localPaging = localPaging,
             onCloudRefresh = onCloudRefresh,
             onCloudConfigure = onCloudConfigure,
             onCloudCancelScan = onCloudCancelScan,
@@ -209,7 +206,6 @@ fun MediaWaterfallView(
             onCloudVideoClick = onCloudVideoClick,
             onCloudVideoLongClick = onCloudVideoLongClick,
             onLoadMoreCloud = onLoadMoreCloud,
-            localPaging = localPaging,
             onCloudRefresh = onCloudRefresh,
             onCloudConfigure = onCloudConfigure,
             onCloudCancelScan = onCloudCancelScan,
@@ -241,7 +237,6 @@ fun MediaWaterfallView(
             onCloudVideoClick = onCloudVideoClick,
             onCloudVideoLongClick = onCloudVideoLongClick,
             onLoadMoreCloud = onLoadMoreCloud,
-            localPaging = localPaging,
             onCloudRefresh = onCloudRefresh,
             onCloudConfigure = onCloudConfigure,
             onCloudCancelScan = onCloudCancelScan,
@@ -282,7 +277,6 @@ private fun ListFeed(
     onContinueClick: (Video) -> Unit,
     onVideoLongClick: ((Video) -> Unit)?,
     cloudFolders: List<Folder>,
-    localPaging: Boolean,
     onCloudFolderClick: (String) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
@@ -296,7 +290,7 @@ private fun ListFeed(
             .collect { last ->
                 // Only a cloud row can page the cloud feed. A local-only library would
                 // otherwise ask for the next cloud page on every scroll frame.
-                if ((cloudVideos.isNotEmpty() || cloudFolders.isNotEmpty() || localPaging) &&
+                if ((cloudVideos.isNotEmpty() || cloudFolders.isNotEmpty()) &&
                     shouldLoadMore(
                         last,
                         itemCount,
@@ -452,7 +446,6 @@ private fun GridFeed(
     onContinueClick: (Video) -> Unit,
     onVideoLongClick: ((Video) -> Unit)?,
     cloudFolders: List<Folder>,
-    localPaging: Boolean,
     onCloudFolderClick: (String) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
@@ -466,7 +459,7 @@ private fun GridFeed(
             .collect { last ->
                 // Only a cloud row can page the cloud feed. A local-only library would
                 // otherwise ask for the next cloud page on every scroll frame.
-                if ((cloudVideos.isNotEmpty() || cloudFolders.isNotEmpty() || localPaging) &&
+                if ((cloudVideos.isNotEmpty() || cloudFolders.isNotEmpty()) &&
                     shouldLoadMore(
                         last,
                         itemCount,
@@ -635,7 +628,6 @@ private fun StaggeredFeed(
     onContinueClick: (Video) -> Unit,
     onVideoLongClick: ((Video) -> Unit)?,
     cloudFolders: List<Folder>,
-    localPaging: Boolean,
     onCloudFolderClick: (String) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
@@ -649,7 +641,7 @@ private fun StaggeredFeed(
             .collect { last ->
                 // Only a cloud row can page the cloud feed. A local-only library would
                 // otherwise ask for the next cloud page on every scroll frame.
-                if ((cloudVideos.isNotEmpty() || cloudFolders.isNotEmpty() || localPaging) &&
+                if ((cloudVideos.isNotEmpty() || cloudFolders.isNotEmpty()) &&
                     shouldLoadMore(
                         last,
                         itemCount,

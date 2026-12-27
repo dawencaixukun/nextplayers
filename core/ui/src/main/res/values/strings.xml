@@ -388,7 +388,6 @@
         <item quantity="other">%1$d days</item>
     </plurals>
     <!-- Cloud storage (OpenList) entry in Settings. -->
-    <string name="source_openlist">OpenList</string>
     <string name="cloud_storage">OpenList settings</string>
     <string name="cloud_storage_description">OpenList server, account and indexed folders</string>
     <string name="waterfall">Waterfall</string>
