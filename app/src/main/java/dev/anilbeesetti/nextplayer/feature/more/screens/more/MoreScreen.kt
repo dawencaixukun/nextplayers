@@ -158,7 +158,7 @@ internal fun MoreScreenContent(state: MoreUiState, onAction: (MoreAction) -> Uni
                             modifier = Modifier.size(20.dp),
                         )
                         Spacer(modifier = Modifier.size(8.dp))
-                        Text(text = "下载管理")
+                        Text(text = stringResource(R.string.downloads_title))
                     }
                 }
                 HistorySection(

@@ -17,11 +17,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.anilbeesetti.nextplayer.core.ui.R
 
 /**
  * Shows the stack of the previous run.
@@ -52,16 +53,14 @@ class CrashReportActivity : ComponentActivity() {
 
     @Composable
     private fun CrashReport(report: String?, onDismiss: () -> Unit) {
-        val text = remember(report) {
-            report ?: "没有崩溃记录。"
-        }
+        val text = report ?: stringResource(id = R.string.crash_report_empty)
         Column(modifier = Modifier.fillMaxSize().padding(all = 16.dp)) {
             Text(
-                text = "上一次运行的崩溃记录",
+                text = stringResource(id = R.string.crash_report_title),
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(
-                text = "把下面这段发给开发者就能定位",
+                text = stringResource(id = R.string.crash_report_hint),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(bottom = 8.dp),
             )
@@ -79,11 +78,11 @@ class CrashReportActivity : ComponentActivity() {
             ) {
                 if (report != null) {
                     TextButton(onClick = { share(report) }) {
-                        Text(text = "分享")
+                        Text(text = stringResource(id = R.string.share))
                     }
                 }
                 TextButton(onClick = onDismiss) {
-                    Text(text = "关闭")
+                    Text(text = stringResource(id = R.string.close))
                 }
             }
         }
