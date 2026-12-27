@@ -53,7 +53,7 @@ class CipherInterceptor(private val filesDir: File) : Interceptor {
 
     private fun fetch(url: String): ByteArray {
         CleartextPolicy.requireAllowed(url)
-        val conn = URL(url).openConnection() as javax.net.ssl.HttpsURLConnection
+        val conn = URL(url).openConnection() as java.net.HttpURLConnection
         conn.connectTimeout = 30_000
         conn.readTimeout = 30_000
         return conn.inputStream.use { it.readBytes() }.also { conn.disconnect() }
@@ -106,6 +106,7 @@ class CipherInterceptor(private val filesDir: File) : Interceptor {
                 CleartextPolicy.declareBaseUrl(json.optString("baseUrl"))
                 (0 until hosts.length()).map { index ->
                     val host = hosts.optString(index)
+                    CleartextPolicy.declareHost(host)
                     host to (key to iv)
                 }
             }

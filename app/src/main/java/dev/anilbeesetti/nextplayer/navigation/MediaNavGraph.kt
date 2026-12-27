@@ -103,7 +103,10 @@ private fun Context.startPlayback(
         if (mimeType.isNullOrBlank()) {
             data = uri
         } else {
-            setDataAndType(uri, mimeType)
+            setDataAndType(
+                uri,
+                mimeType,
+            )
         }
         playlist?.let {
             putExtra(
