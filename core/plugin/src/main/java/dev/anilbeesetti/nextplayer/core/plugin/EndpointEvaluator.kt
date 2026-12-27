@@ -1,5 +1,6 @@
 package dev.anilbeesetti.nextplayer.core.plugin
 
+import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
 import org.jsoup.Jsoup
@@ -12,6 +13,9 @@ data class PluginItem(
     val thumb: String? = null,
     val isDir: Boolean = false,
     val url: String? = null,
+    val mimeType: String? = null,
+    val headers: String? = null,
+    val userAgent: String? = null,
 )
 
 /** Result of evaluating one endpoint: items plus optional next-page flag. */
@@ -27,22 +31,53 @@ object EndpointEvaluator {
     /** Build the request URL for an endpoint from the template parameters. */
     fun buildUrl(baseUrl: String, request: JSONObject, params: Map<String, String>): String {
         var url = request.optString("url").ifEmpty { "{baseUrl}/" }
-        val all = params + mapOf("baseUrl" to baseUrl)
+        val all = params + mapOf("baseUrl" to baseUrl.trimEnd('/'))
         for ((key, value) in all) {
+            // {baseUrl} and {page} are inserted verbatim; every other value is percent-encoded.
+            val replacement = if (key == "baseUrl" || key == "page") {
+                value
+            } else {
+                encodeParamValue(value)
+            }
             url = url.replace(
                 "{$key}",
-                value,
+                replacement,
             )
         }
         return url
     }
+
+    /**
+     * Percent-encodes a template value as UTF-8, keeping `A-Z a-z 0-9 - . _ ~ / :`.
+     * Slashes and colons stay readable so {path} works for site paths and absolute URLs;
+     * a space becomes `%20` rather than `+`.
+     */
+    private fun encodeParamValue(value: String): String {
+        val out = StringBuilder()
+        for (byte in value.toByteArray(Charsets.UTF_8)) {
+            val code = byte.toInt() and 0xFF
+            val ch = code.toChar()
+            val keep = ch in 'A'..'Z' || ch in 'a'..'z' || ch in '0'..'9' ||
+                ch == '-' || ch == '.' || ch == '_' || ch == '~' || ch == '/' || ch == ':'
+            if (keep) {
+                out.append(ch)
+            } else {
+                out.append('%')
+                out.append(HEX[code shr 4])
+                out.append(HEX[code and 0x0F])
+            }
+        }
+        return out.toString()
+    }
+
+    private const val HEX = "0123456789ABCDEF"
 
     /** Evaluates [responseSpec] and returns the fields of the first resolved item. */
     fun firstFields(
         responseSpec: JSONObject,
         body: String,
         params: Map<String, String> = emptyMap(),
-    ): Map<String, String?> {
+    ): Map<String, Any?> {
         val first = evaluate(
             responseSpec,
             body,
@@ -53,7 +88,16 @@ object EndpointEvaluator {
             "path" to first?.path,
             "title" to first?.title,
             "thumb" to first?.thumb,
+            "mimeType" to first?.mimeType,
+            "headers" to first?.headers?.let(::parseHeadersObject),
+            "userAgent" to first?.userAgent,
         )
+    }
+
+    /** Parses a raw headers value (JSON object text) into a JSONObject, or null when unreadable. */
+    private fun parseHeadersObject(raw: String): JSONObject? {
+        if (raw.isBlank()) return null
+        return runCatching { JSONTokener(raw).nextValue() as? JSONObject }.getOrNull()
     }
 
     /** Evaluate [responseSpec] (the response object of an endpoint) over a fetched body. */
@@ -124,7 +168,39 @@ object EndpointEvaluator {
                 row as? JSONObject ?: JSONObject(),
             )
         }
-        return EndpointResult(items)
+        val hasMore = when (val nextSpec = spec.opt("nextPage")) {
+            is String -> nextSpec.isNotEmpty() && isTruthy(
+                JsonPath.first(
+                    root,
+                    nextSpec,
+                ),
+            )
+
+            is JSONObject -> {
+                val expr = nextSpec.optString("jsonPath").takeIf { it.isNotEmpty() }
+                expr != null && isTruthy(
+                    JsonPath.first(
+                        root,
+                        expr,
+                    ),
+                )
+            }
+
+            is Boolean -> nextSpec
+            else -> false
+        }
+        return EndpointResult(items, hasMore)
+    }
+
+    /** Truthiness of a JSON value as used by JSON nextPage. */
+    private fun isTruthy(value: Any?): Boolean = when (value) {
+        null, JSONObject.NULL -> false
+        is Boolean -> value
+        is Number -> value.toDouble() != 0.0
+        is String -> value.isNotEmpty() && value != "false" && value != "0"
+        is JSONArray -> value.length() > 0
+        is JSONObject -> value.length() > 0
+        else -> false
     }
 
     private fun mapItem(map: JSONObject, row: Element, params: Map<String, String>): PluginItem? {
@@ -133,6 +209,9 @@ object EndpointEvaluator {
         var thumb: String? = null
         var url: String? = null
         var isDir = false
+        var mimeType: String? = null
+        var headers: String? = null
+        var userAgent: String? = null
         for (key in map.keys()) {
             if (key == "isDir" && !map.has("isDir")) continue
             val spec = map.optJSONObject(key)
@@ -150,6 +229,9 @@ object EndpointEvaluator {
                 "thumb" -> thumb = value
                 "url" -> url = value
                 "isDir" -> isDir = value.toBoolean()
+                "mimeType" -> mimeType = value
+                "headers" -> headers = value
+                "userAgent" -> userAgent = value
             }
         }
         if (path.isEmpty() && title.isEmpty() && url.isNullOrEmpty()) return null
@@ -173,6 +255,9 @@ object EndpointEvaluator {
             },
             isDir = isDir,
             url = url,
+            mimeType = mimeType,
+            headers = headers,
+            userAgent = userAgent,
         )
     }
 
@@ -182,6 +267,9 @@ object EndpointEvaluator {
         var thumb: String? = null
         var url: String? = null
         var isDir = false
+        var mimeType: String? = null
+        var headers: String? = null
+        var userAgent: String? = null
         for (key in map.keys()) {
             if (key == "isDir" && !map.has("isDir")) continue
             val spec = map.optJSONObject(key)
@@ -199,6 +287,9 @@ object EndpointEvaluator {
                 "thumb" -> thumb = value
                 "url" -> url = value
                 "isDir" -> isDir = value.toBoolean()
+                "mimeType" -> mimeType = value
+                "headers" -> headers = value
+                "userAgent" -> userAgent = value
             }
         }
         if (path.isEmpty() && title.isEmpty() && url.isNullOrEmpty()) return null
@@ -222,13 +313,17 @@ object EndpointEvaluator {
             },
             isDir = isDir,
             url = url,
+            mimeType = mimeType,
+            headers = headers,
+            userAgent = userAgent,
         )
     }
 
     /** Resolve one map spec against an HTML element (text/attr/selector/const/json). */
     private fun resolveField(spec: JSONObject, row: Element): String? {
-        spec.optString("const").takeIf { it.isNotEmpty() }?.let { return it }
         spec.optJSONObject("const")?.let { return it.toString() }
+        spec.optJSONArray("const")?.let { return it.toString() }
+        spec.optString("const").takeIf { it.isNotEmpty() }?.let { return it }
         var element: Element = row
         spec.optString("selector").takeIf { it.isNotEmpty() }?.let {
             element = row.select(it).firstOrNull() ?: return null
@@ -267,6 +362,8 @@ object EndpointEvaluator {
     }
 
     private fun resolveFieldJson(spec: JSONObject, row: JSONObject): String? {
+        spec.optJSONObject("const")?.let { return it.toString() }
+        spec.optJSONArray("const")?.let { return it.toString() }
         spec.optString("const").takeIf { it.isNotEmpty() }?.let { return it }
         spec.optString("jsonPath").takeIf { it.isNotEmpty() }?.let {
             return JsonPath.first(

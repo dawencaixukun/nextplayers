@@ -11,6 +11,8 @@ import androidx.lifecycle.viewModelScope
 import dev.anilbeesetti.nextplayer.core.common.extensions.prettyName
 import dev.anilbeesetti.nextplayer.core.common.service.system.SystemService
 import dev.anilbeesetti.nextplayer.core.common.storagePermission
+import dev.anilbeesetti.nextplayer.core.data.openlist.SecretStore
+import dev.anilbeesetti.nextplayer.core.data.openlist.SecretStoreException
 import dev.anilbeesetti.nextplayer.core.data.repository.CloudHistoryRepository
 import dev.anilbeesetti.nextplayer.core.data.repository.MediaRepository
 import dev.anilbeesetti.nextplayer.core.data.repository.OpenListAccount
@@ -96,6 +98,9 @@ class MediaPickerViewModel(
         val openFolder: (String) -> Unit,
         val openSettings: () -> Unit,
         val openSearch: () -> Unit,
+        val playStream: (Uri, Map<String, String>, String?, String?) -> Unit = { uri, _, _, _ ->
+            playVideo(uri)
+        },
     )
 
     val folderPath = input.folderId
@@ -652,28 +657,42 @@ class MediaPickerViewModel(
         viewModelScope.launch {
             // A different server means a different library: the old rows would otherwise survive
             // the rebind and look like data baked into the app.
-            val rebinding = openListIndexRepository.saveConnection(
-                baseUrl = action.baseUrl,
-                username = action.username,
-                password = action.password,
-                token = action.token,
-                roots = action.roots,
-            )
-            stateInternal.update { it.copy(cloudConnection = openListIndexRepository.connection()) }
-            if (!rebinding) return@launch
-            cloudFeed.reset()
-            stateInternal.update {
-                it.copy(
-                    cloudRows = emptyList(),
-                    cloudFolders = emptyList(),
-                    cloudVideoCount = 0,
-                    cloudEnd = false,
-                    cloudError = null,
+            val result = runCatching {
+                openListIndexRepository.saveConnection(
+                    baseUrl = action.baseUrl,
+                    username = action.username,
+                    password = action.password,
+                    token = action.token,
+                    roots = action.roots,
                 )
             }
-            viewModelScope.launch { runCatching { openListIndexRepository.clearIndex() } }
+            if (result.isFailure) {
+                val error = result.exceptionOrNull()
+                stateInternal.update {
+                    it.copy(
+                        cloudError = (error as? SecretStoreException)?.message
+                            ?: SecretStore.KEY_UNAVAILABLE_MESSAGE,
+                    )
+                }
+                return@launch
+            }
+            val rebinding = result.getOrThrow()
+            stateInternal.update { it.copy(cloudConnection = openListIndexRepository.connection()) }
+            if (rebinding) {
+                cloudFeed.reset()
+                stateInternal.update {
+                    it.copy(
+                        cloudRows = emptyList(),
+                        cloudFolders = emptyList(),
+                        cloudVideoCount = 0,
+                        cloudEnd = false,
+                        cloudError = null,
+                    )
+                }
+                viewModelScope.launch { runCatching { openListIndexRepository.clearIndex() } }
+            }
+            refreshCloud()
         }
-        refreshCloud()
     }
 
     /** Re-scans the installed plugin directories; called when the home screen re-enters. */
@@ -886,11 +905,10 @@ class MediaPickerViewModel(
                         feed.stream(video.path.removePrefix("plugin://" + feed.meta.id))
                     }
                 }.getOrNull()
-                val url = source?.url
-                if (url.isNullOrBlank()) {
+                if (source == null || source.url.isBlank()) {
                     stateInternal.update { it.copy(cloudError = "无法解析播放地址：" + video.displayName) }
                 } else {
-                    output.playVideo(url.toUri())
+                    output.playStream(source.url.toUri(), source.headers, source.mimeType, source.userAgent)
                 }
             }
             return

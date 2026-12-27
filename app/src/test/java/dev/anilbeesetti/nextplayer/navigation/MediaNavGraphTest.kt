@@ -7,6 +7,7 @@ import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
 import dev.anilbeesetti.nextplayer.feature.player.utils.PlayerApi
 import dev.anilbeesetti.nextplayer.feature.player.utils.PlaylistPlaybackContract
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -135,5 +136,29 @@ class MediaNavGraphTest {
             ),
         )
         assertFalse(intent.hasExtra(PlayerApi.API_PLAYLIST))
+    }
+
+    @Test
+    fun `stream playback passes headers mime type and user agent`() {
+        val context = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val uri = "https://cdn.example.com/live.m3u8".toUri()
+
+        context.startPlayback(
+            uri = uri,
+            headers = mapOf(
+                "Referer" to "https://example.com/",
+                "User-Agent" to "OldAgent/1.0",
+            ),
+            mimeType = "application/vnd.apple.mpegurl",
+            userAgent = "NewAgent/1.0",
+        )
+
+        val intent = shadowOf(context).nextStartedActivity
+        assertEquals(uri, intent.data)
+        assertEquals("application/vnd.apple.mpegurl", intent.type)
+        assertArrayEquals(
+            arrayOf("Referer", "https://example.com/", "User-Agent", "NewAgent/1.0"),
+            intent.getStringArrayExtra("headers"),
+        )
     }
 }

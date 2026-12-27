@@ -1,16 +1,21 @@
 package dev.anilbeesetti.nextplayer.core.data.repository
 
+import dev.anilbeesetti.nextplayer.core.common.net.CleartextPolicy
+import dev.anilbeesetti.nextplayer.core.data.openlist.CloudSubtitle
 import dev.anilbeesetti.nextplayer.core.data.openlist.OpenListApi
 import dev.anilbeesetti.nextplayer.core.data.openlist.OpenListEntry
-import dev.anilbeesetti.nextplayer.core.data.openlist.OpenListException
+import dev.anilbeesetti.nextplayer.core.data.openlist.matchCloudSubtitles
 import dev.anilbeesetti.nextplayer.core.database.dao.CloudHistoryDao
 import dev.anilbeesetti.nextplayer.core.database.dao.NetworkIndexDao
 import dev.anilbeesetti.nextplayer.core.database.entities.NetworkDirStateEntity
 import dev.anilbeesetti.nextplayer.core.database.entities.NetworkIndexEntity
 import dev.anilbeesetti.nextplayer.core.database.entities.NetworkIndexStateEntity
 import dev.anilbeesetti.nextplayer.core.model.Folder
+import dev.anilbeesetti.nextplayer.core.model.OpenListErrorKind
+import dev.anilbeesetti.nextplayer.core.model.OpenListFailure
 import dev.anilbeesetti.nextplayer.core.model.Video
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.roundToLong
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -21,18 +26,20 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
-import org.koin.core.annotation.Factory
+import org.koin.core.annotation.Single
 
 /** Cursor for the flattened list: (groupSeq, nameKey, path). */
 data class OpenListCursor(val groupSeq: Int, val nameKey: String, val path: String)
@@ -70,6 +77,14 @@ data class OpenListConnection(
 data class OpenListScanState(
     val isScanning: Boolean = false,
     val scannedDirs: Int = 0,
+    /** Directories this run knows about (processed + still queued); 0 when unknown. */
+    val totalDirs: Int = 0,
+    /** Rough remaining time of the running scan; null until it can be estimated. */
+    val etaSeconds: Long? = null,
+    /** Directories the last scan could not list; retrying the scan visits them again. */
+    val failedDirs: List<String> = emptyList(),
+    /** Category of the failure behind [error], when the scan ended on a classified error. */
+    val errorKind: OpenListErrorKind? = null,
     val error: String? = null,
 )
 
@@ -86,7 +101,7 @@ data class OpenListPage(
  * Every read and write is scoped to the account the home feed is showing, so switching gateways
  * is a filter change, never a rebuild: two servers keep two independent indexes side by side.
  */
-@Factory
+@Single
 class OpenListIndexRepository(
     private val dao: NetworkIndexDao,
     private val historyDao: CloudHistoryDao,
@@ -127,7 +142,8 @@ class OpenListIndexRepository(
     fun observeScanState(): Flow<OpenListScanState> = combine(
         accounts.activeId,
         dao.observeStates(),
-    ) { accountId, states ->
+        scanProgress,
+    ) { accountId, states, progress ->
         val mine = states.filter { state -> state.accountId == accountId }
         // A scan dies with its coroutine scope, so a RUNNING row left behind by a cancelled
         // scan would keep the progress bar alive forever. Treat old rows as abandoned.
@@ -138,9 +154,19 @@ class OpenListIndexRepository(
         val newestFailed = mine.filter { state -> state.sourceId == PRIMARY_SOURCE_ID }
             .maxByOrNull { state -> state.lastScanAt }
             ?.takeIf { state -> state.status == "FAILED" }
+        // The live numbers of this run are only meaningful for the account that is running.
+        val live = progress.takeIf { it.accountId == accountId }
         OpenListScanState(
             isScanning = scanning,
-            scannedDirs = mine.maxOfOrNull { it.scannedDirs } ?: 0,
+            scannedDirs = if (scanning && live != null) {
+                live.scannedDirs
+            } else {
+                mine.maxOfOrNull { it.scannedDirs } ?: 0
+            },
+            totalDirs = if (scanning) live?.totalDirs ?: 0 else 0,
+            etaSeconds = if (scanning) live?.etaSeconds else null,
+            failedDirs = live?.failedDirs.orEmpty(),
+            errorKind = if (scanning) null else live?.errorKind,
             error = if (scanning) null else newestFailed?.error,
         )
     }
@@ -194,7 +220,7 @@ class OpenListIndexRepository(
 
     /** True when OpenList rejected a request because the saved token has expired. */
     private fun Throwable?.isExpiredToken(): Boolean =
-        this is OpenListException && message.orEmpty().contains("401")
+        openListErrorKind(this) == OpenListErrorKind.TOKEN_EXPIRED
 
     /**
      * Refreshes signed poster URLs of [rows] when they are missing or close to expiry.
@@ -480,21 +506,77 @@ class OpenListIndexRepository(
     /** Resolves a fresh, signed playback URL for one indexed path. */
     suspend fun playbackUrl(path: String): String? = withContext(Dispatchers.IO) {
         val account = accounts.activeAccount() ?: return@withContext null
+        runCatching { api(account).resolve(path).absolutePlaybackUrl(account) }.getOrNull()
+    }
+
+    /**
+     * Same-folder subtitles of one cloud video: same base name, .srt or .ass, each resolved to
+     * a fresh signed URL.
+     *
+     * The directory is listed because the index stores videos only. Listing stops on the page
+     * that holds the first match, and any failure yields no subtitles: a missing or unreachable
+     * subtitle must never keep the video from playing.
+     */
+    suspend fun subtitlesFor(path: String): List<CloudSubtitle> = withContext(Dispatchers.IO) {
+        val account = accounts.activeAccount() ?: return@withContext emptyList()
+        val videoName = path.substringAfterLast('/')
+        val directory = path.substringBeforeLast(
+            delimiter = '/',
+            missingDelimiterValue = "",
+        ).ifBlank { "/" }
         runCatching {
-            val entry = api(account).resolve(path)
-            val raw = entry.rawUrl ?: return@runCatching null
-            val absolute = if (raw.startsWith("http")) {
-                raw
-            } else {
-                account.baseUrl.trimEnd('/') + raw
+            val client = api(account)
+            val entries = ArrayList<OpenListEntry>()
+            var page = 1
+            while (page <= SUBTITLE_LIST_MAX_PAGES) {
+                val (items, total) = client.list(
+                    path = directory,
+                    page = page,
+                    perPage = PAGE_SIZE,
+                )
+                entries += items
+                if (items.isEmpty() ||
+                    entries.size >= total ||
+                    matchCloudSubtitles(
+                        videoName = videoName,
+                        entries = entries,
+                    ).isNotEmpty()
+                ) {
+                    break
+                }
+                page++
             }
-            val sign = entry.sign
-            if (sign.isNullOrBlank() || absolute.contains("sign=")) {
-                absolute
-            } else {
-                absolute + (if (absolute.contains('?')) "&" else "?") + "sign=" + sign
+            matchCloudSubtitles(
+                videoName = videoName,
+                entries = entries,
+            ).mapNotNull { entry ->
+                val resolved = client.resolve(entry.path)
+                resolved.absolutePlaybackUrl(account)?.let { url ->
+                    CloudSubtitle(
+                        name = entry.name,
+                        url = url,
+                    )
+                }
             }
-        }.getOrNull()
+        }.getOrDefault(emptyList())
+    }
+
+    /** Turns a resolved entry into a URL the player can open, carrying the server signature. */
+    private fun OpenListEntry.absolutePlaybackUrl(account: OpenListAccount): String? {
+        val raw = rawUrl ?: return null
+        val absolute = if (raw.startsWith("http")) {
+            raw
+        } else {
+            account.baseUrl.trimEnd('/') + raw
+        }
+        val entrySign = sign
+        val result = if (entrySign.isNullOrBlank() || absolute.contains("sign=")) {
+            absolute
+        } else {
+            absolute + (if (absolute.contains('?')) "&" else "?") + "sign=" + entrySign
+        }
+        CleartextPolicy.requireAllowed(result)
+        return result
     }
 
     /**
@@ -727,6 +809,18 @@ class OpenListIndexRepository(
                 accountId = accountId,
                 maxSource = roots.size.toLong(),
             )
+            val runStartedAt = System.currentTimeMillis()
+            val failedDirs = mutableListOf<String>()
+            var processedDirs = 0
+            var errorKind: OpenListErrorKind? = null
+            publishProgress(
+                accountId = accountId,
+                scanned = 0,
+                total = roots.size,
+                failedDirs = failedDirs,
+                errorKind = null,
+                startedAt = runStartedAt,
+            )
             roots.forEachIndexed { sourceIndex, root ->
                 val sourceId = sourceIndex + 1L
                 val state = NetworkIndexStateEntity(
@@ -740,6 +834,7 @@ class OpenListIndexRepository(
                 // Every row this scan touches carries this timestamp; older rows are ghosts
                 // of files that were renamed or deleted on the server.
                 val scanStartedAt = System.currentTimeMillis()
+                var rootFailure: Throwable? = null
                 runCatching {
                     scanRoot(
                         api = api(
@@ -753,6 +848,28 @@ class OpenListIndexRepository(
                         scanStartedAt = scanStartedAt,
                         forceFullScan = forceFullScan,
                         progress = progress,
+                        onProgress = { doneInRoot, queuedInRoot ->
+                            publishProgress(
+                                accountId = accountId,
+                                scanned = processedDirs + doneInRoot,
+                                // Roots that have not started yet count as one directory each, so
+                                // the total never drops below what is already on screen.
+                                total = processedDirs + doneInRoot + queuedInRoot +
+                                    (roots.size - sourceIndex - 1),
+                                failedDirs = failedDirs,
+                                errorKind = errorKind,
+                                startedAt = runStartedAt,
+                            )
+                        },
+                        onDirFailure = { dir, error ->
+                            failedDirs += dir
+                            // Only a root that cannot be listed fails the run; a broken
+                            // subdirectory is listed as a failed directory and retried alone.
+                            if (dir == root) {
+                                rootFailure = error
+                                if (errorKind == null) errorKind = openListErrorKind(error)
+                            }
+                        },
                     )
                 }.onFailure { error ->
                     // A failure only means "empty library" when nothing was indexed at all.
@@ -769,6 +886,7 @@ class OpenListIndexRepository(
                             error = error.message?.take(300),
                         ),
                     )
+                    errorKind = openListErrorKind(error)
                     if (indexed > 0 && !incremental) {
                         dao.deleteStaleVideos(
                             accountId = accountId,
@@ -778,26 +896,53 @@ class OpenListIndexRepository(
                     }
                     scheduleRetry()
                 }.onSuccess {
-                    retryAttempt = 0
-                    if (!incremental) {
-                        dao.deleteStaleVideos(
-                            accountId = accountId,
-                            sourceId = sourceId,
-                            before = scanStartedAt,
+                    val indexed = dao.countVideos(
+                        accountId,
+                        sourceId,
+                    )
+                    val failure = rootFailure
+                    if (failure != null && indexed == 0) {
+                        // A root that could not be listed at all is a failed scan, not an empty
+                        // one: otherwise the screen would report "0 videos" and hide the reason.
+                        dao.upsertState(
+                            state.copy(
+                                status = "FAILED",
+                                scannedDirs = dirCounter,
+                                totalVideos = 0,
+                                error = failure.message?.take(300),
+                            ),
+                        )
+                        scheduleRetry()
+                    } else {
+                        retryAttempt = 0
+                        if (!incremental) {
+                            dao.deleteStaleVideos(
+                                accountId = accountId,
+                                sourceId = sourceId,
+                                before = scanStartedAt,
+                            )
+                        }
+                        dao.upsertState(
+                            state.copy(
+                                status = "DONE",
+                                scannedDirs = dirCounter,
+                                totalVideos = indexed,
+                            ),
                         )
                     }
-                    dao.upsertState(
-                        state.copy(
-                            status = "DONE",
-                            scannedDirs = dirCounter,
-                            totalVideos = dao.countVideos(
-                                accountId,
-                                sourceId,
-                            ),
-                        ),
-                    )
                 }
+                processedDirs += dirCounter
             }
+            // The run is over: drop the live numbers but keep what failed, so the screen can still
+            // list the unreadable directories and offer the retry.
+            publishProgress(
+                accountId = accountId,
+                scanned = processedDirs,
+                total = processedDirs,
+                failedDirs = failedDirs,
+                errorKind = errorKind,
+                startedAt = runStartedAt,
+            )
         } finally {
             scanGate.unlock()
         }
@@ -817,11 +962,62 @@ class OpenListIndexRepository(
      */
     suspend fun cancelScan() = withContext(Dispatchers.IO) {
         runCatching { dao.clearRunningStates() }
+        scanProgress.update {
+            it.copy(
+                scannedDirs = 0,
+                totalDirs = 0,
+                etaSeconds = null,
+            )
+        }
     }
 
     private val scanGate = Mutex()
 
     private var dirCounter = 0
+
+    /** Live numbers of the scan that is running, kept in memory: they die with the process. */
+    private data class ScanProgress(
+        val accountId: Long = 0L,
+        val scannedDirs: Int = 0,
+        val totalDirs: Int = 0,
+        val etaSeconds: Long? = null,
+        val failedDirs: List<String> = emptyList(),
+        val errorKind: OpenListErrorKind? = null,
+    )
+
+    private val scanProgress = MutableStateFlow(ScanProgress())
+
+    private fun publishProgress(
+        accountId: Long,
+        scanned: Int,
+        total: Int,
+        failedDirs: List<String>,
+        errorKind: OpenListErrorKind?,
+        startedAt: Long,
+    ) {
+        val knownTotal = maxOf(
+            total,
+            scanned,
+        )
+        scanProgress.value = ScanProgress(
+            accountId = accountId,
+            scannedDirs = scanned,
+            totalDirs = knownTotal,
+            etaSeconds = estimateRemainingSeconds(
+                scanned = scanned,
+                total = knownTotal,
+                elapsedMs = System.currentTimeMillis() - startedAt,
+            ),
+            failedDirs = failedDirs.distinct().take(MAX_FAILED_DIRS),
+            errorKind = errorKind,
+        )
+    }
+
+    /** Parent of [dir] in the server's path form; "/" for a top-level directory. */
+    private fun parentPath(dir: String): String = dir.substringBeforeLast(
+        '/',
+        missingDelimiterValue = "",
+    ).ifBlank { "/" }
 
     /** One backoff retry chain per scan; a manual scan cancels the pending attempt. */
     private val retryScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -846,6 +1042,8 @@ class OpenListIndexRepository(
         scanStartedAt: Long,
         forceFullScan: Boolean,
         progress: (Int, Int) -> Unit,
+        onProgress: (done: Int, queued: Int) -> Unit,
+        onDirFailure: (dir: String, error: Throwable) -> Unit,
     ) {
         // Checkpoint per directory: its "modified" stamp as seen in the parent listing. A child
         // whose stamp is unchanged is skipped entirely, so a static library rescans in seconds.
@@ -891,6 +1089,19 @@ class OpenListIndexRepository(
                         "NpCloud",
                         "skip " + dir + ": " + error.message,
                     )
+                    onDirFailure(
+                        dir,
+                        error,
+                    )
+                    // The parent's checkpoint was written before its children were walked, so an
+                    // unchanged parent would skip this directory on every later incremental scan.
+                    // Drop it so the next scan lists the parent again and retries this one.
+                    if (dir != root) {
+                        dao.deleteDirState(
+                            accountId,
+                            parentPath(dir),
+                        )
+                    }
                     break
                 }
                 if (entries.isEmpty()) break
@@ -988,6 +1199,10 @@ class OpenListIndexRepository(
             progress(
                 dirCounter,
                 videoCount,
+            )
+            onProgress(
+                dirCounter,
+                queue.size,
             )
         }
         android.util.Log.i(
@@ -1187,8 +1402,14 @@ class OpenListIndexRepository(
         /** A scan that has not written progress for this long is treated as abandoned. */
         private const val STALE_SCAN_MS = 300_000L
         private const val PAGE_SIZE = 500
+
+        /** Upper bound of directory pages read while looking for sibling subtitles. */
+        private const val SUBTITLE_LIST_MAX_PAGES = 4
         private const val MAX_DEPTH = 12
         private const val MAX_DIRS = 4000
+
+        /** Failed directories kept for the screen; the list is a hint, not a full report. */
+        private const val MAX_FAILED_DIRS = 50
         private const val GROUP_OFFSET = 100_000
 
         /** Signed preview URLs live for a few hours; refresh a visible card before it dies. */
@@ -1231,6 +1452,22 @@ class OpenListIndexRepository(
                     )
 
             else -> url
+        }
+
+        /**
+         * Rough remaining time of a running scan: the average pace of the directories processed
+         * so far applied to the ones still queued. Needs a couple of directories and half a
+         * second of history, otherwise the rate is noise; null means "cannot say yet".
+         */
+        internal fun estimateRemainingSeconds(scanned: Int, total: Int, elapsedMs: Long): Long? {
+            if (scanned < 2 || elapsedMs < 500L) return null
+            val remaining = total - scanned
+            if (remaining <= 0) return null
+            val msPerDir = elapsedMs.toDouble() / scanned
+            return maxOf(
+                1L,
+                (remaining * msPerDir / 1000.0).roundToLong(),
+            )
         }
 
         fun formatDuration(ms: Long): String {
@@ -1287,4 +1524,14 @@ class OpenListIndexRepository(
             }
         }
     }
+}
+
+/** Which connection category a thrown failure belongs to, following wrapped causes. */
+private fun openListErrorKind(error: Throwable?): OpenListErrorKind {
+    var current = error
+    while (current != null) {
+        if (current is OpenListFailure) return current.kind
+        current = current.cause
+    }
+    return OpenListErrorKind.UNKNOWN
 }

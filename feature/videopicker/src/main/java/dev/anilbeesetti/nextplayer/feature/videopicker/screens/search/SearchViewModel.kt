@@ -53,6 +53,9 @@ class SearchViewModel(
         val navigateUp: () -> Unit,
         val playVideo: (Uri) -> Unit,
         val openFolder: (String) -> Unit,
+        val playStream: (Uri, Map<String, String>, String?, String?) -> Unit = { uri, _, _, _ ->
+            playVideo(uri)
+        },
     )
 
     private val stateInternal = MutableStateFlow(value = SearchUiState())
@@ -312,7 +315,9 @@ class SearchViewModel(
                     }.getOrNull()
                 }
             }
-            source?.url?.let { url -> output.playVideo(url.toUri()) }
+            source?.takeIf { it.url.isNotBlank() }?.let { stream ->
+                output.playStream(stream.url.toUri(), stream.headers, stream.mimeType, stream.userAgent)
+            }
         }
     }
 

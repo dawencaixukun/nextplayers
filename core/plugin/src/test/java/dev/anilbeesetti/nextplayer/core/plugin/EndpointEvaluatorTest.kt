@@ -117,4 +117,159 @@ class EndpointEvaluatorTest {
             ).hasMore,
         )
     }
+
+    @Test
+    fun buildUrlEncodesQueryValue() {
+        val request = JSONObject("{\"url\":\"{baseUrl}/search/{query}/?page={page}\"}")
+        val url = EndpointEvaluator.buildUrl(
+            baseUrl = "https://example.com/",
+            request = request,
+            params = mapOf(
+                "query" to "C# 教程&a=1",
+                "page" to "1",
+            ),
+        )
+        assertEquals(
+            "https://example.com/search/C%23%20%E6%95%99%E7%A8%8B%26a%3D1/?page=1",
+            url,
+        )
+    }
+
+    @Test
+    fun buildUrlKeepsPathSeparatorsAndColons() {
+        val request = JSONObject("{\"url\":\"{path}page/{page}/\"}")
+        val url = EndpointEvaluator.buildUrl(
+            baseUrl = "https://example.com",
+            request = request,
+            params = mapOf(
+                "path" to "https://example.com/category/hot/",
+                "page" to "2",
+            ),
+        )
+        assertEquals(
+            "https://example.com/category/hot/page/2/",
+            url,
+        )
+    }
+
+    @Test
+    fun buildUrlLeavesUnknownPlaceholders() {
+        val request = JSONObject("{\"url\":\"{baseUrl}/x/{unknown}?q={query}\"}")
+        val url = EndpointEvaluator.buildUrl(
+            baseUrl = "https://example.com",
+            request = request,
+            params = mapOf("query" to "a b"),
+        )
+        assertEquals(
+            "https://example.com/x/{unknown}?q=a%20b",
+            url,
+        )
+    }
+
+    @Test
+    fun jsonNextPageStringControlsHasMore() {
+        val spec = JSONObject(
+            "{\"type\":\"json\",\"items\":\"\$.data[*]\",\"map\":{\"title\":{\"jsonPath\":\"$.name\"}},\"nextPage\":\"$.has_next\"}",
+        )
+        assertTrue(
+            EndpointEvaluator.evaluate(
+                spec,
+                "{\"data\":[{\"name\":\"A\"}],\"has_next\":true}",
+            ).hasMore,
+        )
+        assertFalse(
+            EndpointEvaluator.evaluate(
+                spec,
+                "{\"data\":[{\"name\":\"A\"}],\"has_next\":false}",
+            ).hasMore,
+        )
+        assertFalse(
+            EndpointEvaluator.evaluate(
+                spec,
+                "{\"data\":[{\"name\":\"A\"}]}",
+            ).hasMore,
+        )
+    }
+
+    @Test
+    fun jsonNextPageObjectAndBoolean() {
+        val objectSpec = JSONObject(
+            "{\"type\":\"json\",\"items\":\"\$.data[*]\",\"map\":{\"title\":{\"jsonPath\":\"$.name\"}},\"nextPage\":{\"jsonPath\":\"$.page.more\"}}",
+        )
+        assertTrue(
+            EndpointEvaluator.evaluate(
+                objectSpec,
+                "{\"data\":[],\"page\":{\"more\":1}}",
+            ).hasMore,
+        )
+        assertFalse(
+            EndpointEvaluator.evaluate(
+                objectSpec,
+                "{\"data\":[],\"page\":{\"more\":0}}",
+            ).hasMore,
+        )
+        val boolSpec = JSONObject(
+            "{\"type\":\"json\",\"items\":\"\$.data[*]\",\"map\":{\"title\":{\"jsonPath\":\"$.name\"}},\"nextPage\":true}",
+        )
+        assertTrue(
+            EndpointEvaluator.evaluate(
+                boolSpec,
+                "{\"data\":[]}",
+            ).hasMore,
+        )
+    }
+
+    @Test
+    fun jsonNextPageUsesTruthinessRules() {
+        val spec = JSONObject(
+            "{\"type\":\"json\",\"items\":\"\$.data[*]\",\"map\":{\"title\":{\"jsonPath\":\"$.name\"}},\"nextPage\":\"$.next\"}",
+        )
+        fun hasMore(next: String) = EndpointEvaluator.evaluate(
+            spec,
+            "{\"data\":[],\"next\":$next}",
+        ).hasMore
+        assertTrue(hasMore("\"2\""))
+        assertTrue(hasMore("[1]"))
+        assertFalse(hasMore("\"\""))
+        assertFalse(hasMore("\"false\""))
+        assertFalse(hasMore("\"0\""))
+        assertFalse(hasMore("[]"))
+        assertFalse(hasMore("{}"))
+        assertFalse(hasMore("null"))
+    }
+
+    @Test
+    fun firstFieldsIncludesStreamFieldsFromJson() {
+        val spec = JSONObject(
+            "{\"type\":\"json\",\"items\":\"$.data\",\"map\":{" +
+                "\"url\":{\"jsonPath\":\"$.play\"}," +
+                "\"mimeType\":{\"const\":\"application/vnd.apple.mpegurl\"}," +
+                "\"headers\":{\"const\":{\"Referer\":\"https://example.com/\"}}," +
+                "\"userAgent\":{\"jsonPath\":\"$.ua\"}}}",
+        )
+        val fields = EndpointEvaluator.firstFields(
+            spec,
+            "{\"data\":{\"play\":\"https://cdn.example.com/v.m3u8\",\"ua\":\"MyAgent/1.0\"}}",
+        )
+        assertEquals("https://cdn.example.com/v.m3u8", fields["url"])
+        assertEquals("application/vnd.apple.mpegurl", fields["mimeType"])
+        assertEquals("MyAgent/1.0", fields["userAgent"])
+        val headers = fields["headers"] as JSONObject
+        assertEquals("https://example.com/", headers.getString("Referer"))
+    }
+
+    @Test
+    fun firstFieldsIncludesHeadersFromHtmlConstObject() {
+        val spec = JSONObject(
+            "{\"type\":\"html\",\"map\":{\"url\":{\"selector\":\"video\",\"attr\":\"src\"}," +
+                "\"headers\":{\"const\":{\"Referer\":\"https://example.com/\",\"Origin\":\"https://example.com\"}}}}",
+        )
+        val fields = EndpointEvaluator.firstFields(
+            spec,
+            "<video src=\"https://cdn.example.com/a.mp4\"></video>",
+        )
+        assertEquals("https://cdn.example.com/a.mp4", fields["url"])
+        val headers = fields["headers"] as JSONObject
+        assertEquals("https://example.com/", headers.getString("Referer"))
+    }
 }

@@ -22,20 +22,45 @@ fun EntryProviderScope<NavKey>.mediaNavGraph(context: Context, backStack: NavBac
         onFolderClick = backStack::navigateToMediaPickerScreen,
         onSettingsClick = backStack::navigateToSettings,
         onSearchClick = backStack::navigateToSearch,
+        onPlayStream = { uri, headers, mimeType, userAgent ->
+            context.startPlayback(
+                uri = uri,
+                headers = headers,
+                mimeType = mimeType,
+                userAgent = userAgent,
+            )
+        },
     )
 
     searchEntry(
         onNavigateUp = { backStack.removeLastIfNotRoot() },
         onPlayVideo = { uri -> context.startPlayback(uri = uri) },
         onFolderClick = backStack::navigateToMediaPickerScreen,
+        onPlayStream = { uri, headers, mimeType, userAgent ->
+            context.startPlayback(
+                uri = uri,
+                headers = headers,
+                mimeType = mimeType,
+                userAgent = userAgent,
+            )
+        },
     )
 }
 
-internal fun Context.startPlayback(uri: Uri, grantReadPermission: Boolean = false) {
+internal fun Context.startPlayback(
+    uri: Uri,
+    grantReadPermission: Boolean = false,
+    headers: Map<String, String> = emptyMap(),
+    mimeType: String? = null,
+    userAgent: String? = null,
+) {
     startPlayback(
         uri = uri,
         playlist = null,
         grantReadPermission = grantReadPermission,
+        headers = headers,
+        mimeType = mimeType,
+        userAgent = userAgent,
     )
 }
 
@@ -52,7 +77,14 @@ internal fun Context.startPlayback(
     )
 }
 
-private fun Context.startPlayback(uri: Uri, playlist: List<Uri>?, grantReadPermission: Boolean) {
+private fun Context.startPlayback(
+    uri: Uri,
+    playlist: List<Uri>?,
+    grantReadPermission: Boolean,
+    headers: Map<String, String> = emptyMap(),
+    mimeType: String? = null,
+    userAgent: String? = null,
+) {
     if (grantReadPermission) {
         (playlist ?: listOf(element = uri)).forEach {
             grantUriPermission(
@@ -78,6 +110,22 @@ private fun Context.startPlayback(uri: Uri, playlist: List<Uri>?, grantReadPermi
                 ArrayList(it),
             )
         }
+        val playbackHeaders = LinkedHashMap<String, String>()
+        headers.forEach { (name, value) ->
+            if (userAgent == null || !name.equals("User-Agent", ignoreCase = true)) {
+                playbackHeaders[name] = value
+            }
+        }
+        if (!userAgent.isNullOrBlank()) playbackHeaders["User-Agent"] = userAgent
+        if (playbackHeaders.isNotEmpty()) {
+            val pairs = ArrayList<String>(playbackHeaders.size * 2)
+            playbackHeaders.forEach { (name, value) ->
+                pairs.add(name)
+                pairs.add(value)
+            }
+            putExtra("headers", pairs.toTypedArray())
+        }
+        if (!mimeType.isNullOrBlank()) type = mimeType
         if (grantReadPermission) addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     startActivity(intent)
