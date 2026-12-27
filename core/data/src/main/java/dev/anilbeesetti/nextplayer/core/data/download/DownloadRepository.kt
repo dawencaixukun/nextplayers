@@ -51,8 +51,8 @@ class DownloadRepository(private val context: Context, private val dao: Download
             remoteUri = remoteUri,
             localPath = File(
                 File(
-                    context.filesDir,
-                    "offline/" + accountId,
+                    offlineRoot(),
+                    accountId.toString(),
                 ),
                 safeName,
             )
@@ -88,8 +88,15 @@ class DownloadRepository(private val context: Context, private val dao: Download
         Unit
     }
 
+    /** Drops a row and the bytes it kept on disk, finished file and .part leftover alike. */
     suspend fun cancel(taskId: String) = withContext(Dispatchers.IO) {
         WorkManager.getInstance(context).cancelUniqueWork(taskId)
+        dao.byId(taskId)?.let { task ->
+            deleteOfflineFile(
+                offlineRoot(),
+                task.localPath,
+            )
+        }
         dao.delete(taskId)
         Unit
     }
@@ -116,11 +123,47 @@ class DownloadRepository(private val context: Context, private val dao: Download
         removed
     }
 
+    /** Bytes the offline folder really takes on disk, broken down by account and directory. */
+    suspend fun offlineUsage(): OfflineUsage = withContext(Dispatchers.IO) {
+        scanOfflineUsage(offlineRoot())
+    }
+
+    /**
+     * Clears offline downloads and returns the bytes freed: everything when both arguments are
+     * null, one account when only [accountId] is given, one remote directory of that account
+     * when [directory] is given too.
+     *
+     * Rows are cancelled and forgotten before the files go, so a worker that is still winding
+     * down cannot write a fresh .part file into a directory that was just emptied.
+     */
+    suspend fun clearOffline(accountId: Long? = null, directory: String? = null): Long =
+        withContext(Dispatchers.IO) {
+            dao.observeAll().first()
+                .filter { task ->
+                    (accountId == null || task.accountId == accountId) &&
+                        (directory == null || remoteDirectoryOf(task.remotePath) == directory)
+                }
+                .forEach { task ->
+                    WorkManager.getInstance(context).cancelUniqueWork(task.taskId)
+                    dao.delete(task.taskId)
+                }
+            clearOfflineFiles(
+                offlineRoot(),
+                accountId,
+                directory,
+            )
+        }
+
     private suspend fun doneFiles(): List<Pair<DownloadTaskEntity, File>> = dao.observeAll()
         .first()
         .filter { it.status == DOWNLOAD_STATUS_DONE }
         .map { task -> task to File(task.localPath) }
         .filter { (_, file) -> file.isFile }
+
+    private fun offlineRoot(): File = File(
+        context.filesDir,
+        "offline",
+    )
 
     private fun schedule(taskId: String) {
         val request = OneTimeWorkRequestBuilder<VideoDownloadWorker>()

@@ -55,7 +55,6 @@ fun EntryProviderScope<NavKey>.downloadsEntry(
         DownloadsScreen(
             viewModel = viewModel,
             onNavigateUp = onNavigateUp,
-            onClearDoneCache = { viewModel.clearDoneCache() },
         )
     }
 }
