@@ -53,6 +53,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -70,6 +71,7 @@ import dev.anilbeesetti.nextplayer.core.common.recovery.PlaybackRecoveryStore
 import dev.anilbeesetti.nextplayer.core.common.service.system.SystemService
 import dev.anilbeesetti.nextplayer.core.media.services.MediaOperationsService
 import dev.anilbeesetti.nextplayer.core.model.ThemeConfig
+import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.components.LocalNavigationBottomPadding
 import dev.anilbeesetti.nextplayer.core.ui.components.LocalTopLevelBottomBarVisibleSetter
 import dev.anilbeesetti.nextplayer.core.ui.components.LocalTopLevelFabSetter
@@ -89,6 +91,9 @@ import dev.anilbeesetti.nextplayer.navigation.openPlaylist
 import dev.anilbeesetti.nextplayer.navigation.rememberTopLevelNavState
 import dev.anilbeesetti.nextplayer.navigation.settingsNavGraph
 import dev.anilbeesetti.nextplayer.navigation.startPlayback
+import dev.anilbeesetti.nextplayer.onboarding.FirstRunDialog
+import dev.anilbeesetti.nextplayer.settings.navigation.navigateToCloudSettings
+import dev.anilbeesetti.nextplayer.settings.navigation.navigateToSettings
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -180,13 +185,18 @@ class MainActivity : FragmentActivity() {
                                 playbackRecovery = null
                                 PlaybackRecoveryStore.clear(this@MainActivity)
                             },
-                            title = { Text(text = "恢复播放") },
+                            title = {
+                                Text(text = stringResource(R.string.playback_recovery_title))
+                            },
                             text = {
                                 val name = recovery.title.ifBlank {
                                     recovery.uri.substringAfterLast(delimiter = '/')
                                 }
                                 Text(
-                                    text = "上次播放「" + name + "」时应用异常退出，是否继续播放？",
+                                    text = stringResource(
+                                        R.string.playback_recovery_message,
+                                        name,
+                                    ),
                                 )
                             },
                             confirmButton = {
@@ -194,14 +204,29 @@ class MainActivity : FragmentActivity() {
                                     playbackRecovery = null
                                     PlaybackRecoveryStore.clear(this@MainActivity)
                                     startPlayback(recovery.uri.toUri())
-                                }) { Text(text = "继续播放") }
+                                }) { Text(text = stringResource(R.string.resume)) }
                             },
                             dismissButton = {
                                 TextButton(onClick = {
                                     playbackRecovery = null
                                     PlaybackRecoveryStore.clear(this@MainActivity)
-                                }) { Text(text = "忽略") }
+                                }) { Text(text = stringResource(R.string.ignore)) }
                             },
+                        )
+                    }
+
+                    // First launch after install: one sentence and the single action that fills
+                    // the empty home screen, straight to Settings -> OpenList settings.
+                    val showOnboarding = (state as? MainActivityUiState.Success)
+                        ?.preferences?.onboardingDone == false
+                    if (showOnboarding) {
+                        FirstRunDialog(
+                            onOpenCloudSettings = {
+                                viewModel.dismissOnboarding()
+                                navState.currentStack.navigateToSettings()
+                                navState.currentStack.navigateToCloudSettings()
+                            },
+                            onDismiss = { viewModel.dismissOnboarding() },
                         )
                     }
 

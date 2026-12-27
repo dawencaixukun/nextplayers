@@ -1,8 +1,14 @@
 package dev.anilbeesetti.nextplayer.core.data.openlist
 
+import dev.anilbeesetti.nextplayer.core.common.net.CleartextPolicy
+import dev.anilbeesetti.nextplayer.core.model.OpenListErrorKind
+import dev.anilbeesetti.nextplayer.core.model.OpenListFailure
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.security.cert.CertificateException
+import javax.net.ssl.SSLException
 import org.json.JSONObject
 
 /** One entry returned by OpenList's /api/fs/list or /api/fs/get. */
@@ -17,7 +23,45 @@ data class OpenListEntry(
     val sign: String? = null,
 )
 
-class OpenListException(message: String) : Exception(message)
+/**
+ * A failed OpenList call. [kind] says which of the connection problems it is, so the UI can show
+ * the matching hint instead of a raw server string.
+ */
+class OpenListException(
+    message: String,
+    override val kind: OpenListErrorKind = OpenListErrorKind.UNKNOWN,
+    val apiCode: Int = 0,
+) : Exception(message),
+    OpenListFailure
+
+/** The only endpoint where a rejected request means the credentials themselves are wrong. */
+internal const val LOGIN_PATH = "/api/auth/login"
+
+/**
+ * The login endpoint rejects the credentials themselves; every other endpoint answers 401/403
+ * when the token is expired or no longer accepted. OpenList reports both in the JSON code and in
+ * the HTTP status, depending on the version, so both are checked.
+ */
+internal fun classifyStatusFailure(path: String, httpCode: Int, apiCode: Int): OpenListErrorKind =
+    when {
+        path == LOGIN_PATH && (apiCode in 400..499 || httpCode in 400..499) ->
+            OpenListErrorKind.CREDENTIALS
+
+        apiCode == 401 || apiCode == 403 || httpCode == 401 || httpCode == 403 ->
+            OpenListErrorKind.TOKEN_EXPIRED
+
+        else -> OpenListErrorKind.UNKNOWN
+    }
+
+/** Maps a failure thrown before any HTTP response arrives to a connection category. */
+internal fun classifyTransportFailure(error: Throwable): OpenListErrorKind = when {
+    // SSLException extends IOException, so the certificate check has to come first.
+    error is SSLException || error is CertificateException -> OpenListErrorKind.CERTIFICATE
+
+    error is IOException -> OpenListErrorKind.NETWORK
+
+    else -> OpenListErrorKind.UNKNOWN
+}
 
 /**
  * Minimal OpenList (AList-compatible) HTTP client.
@@ -30,6 +74,11 @@ class OpenListApi(
     private val token: String,
     private val timeoutMs: Int = 20_000,
 ) {
+
+    init {
+        // The server address the user entered is the only OpenList host reachable over http.
+        CleartextPolicy.declareBaseUrl(baseUrl)
+    }
 
     suspend fun list(
         path: String,
@@ -167,7 +216,12 @@ class OpenListApi(
         )
     }
 
-    /** Exchanges username/password for a bearer token. */
+    /**
+     * Exchanges username/password for a bearer token.
+     *
+     * A rejected pair comes back either as a non-200 API code or as a 200 without a token; both
+     * mean the same thing to the user, so both raise [OpenListErrorKind.CREDENTIALS].
+     */
     fun login(username: String, password: String): String {
         val body = JSONObject().put(
             "username",
@@ -177,61 +231,100 @@ class OpenListApi(
             password,
         ).toString()
         val root = post(
-            "/api/auth/login",
+            LOGIN_PATH,
             body,
         )
-        return root.optJSONObject("data")?.optString("token").orEmpty()
+        return root.optJSONObject("data")?.optString("token").orEmpty().ifBlank {
+            throw OpenListException(
+                message = "OpenList login returned no token",
+                kind = OpenListErrorKind.CREDENTIALS,
+                apiCode = root.optInt(
+                    "code",
+                    200,
+                ),
+            )
+        }
     }
 
     private fun post(path: String, body: String): JSONObject {
-        val url = URL(baseUrl.trimEnd('/') + path)
-        val conn = (url.openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            connectTimeout = timeoutMs
-            readTimeout = timeoutMs
-            doOutput = true
-            setRequestProperty(
-                "Content-Type",
-                "application/json",
-            )
-            setRequestProperty(
-                "Accept",
-                "application/json",
-            )
-            // OpenList/AList expect the raw JWT in Authorization; "Bearer <jwt>" is rejected.
-            if (token.isNotBlank()) {
+        val conn = try {
+            val url = URL(baseUrl.trimEnd('/') + path)
+            (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = timeoutMs
+                readTimeout = timeoutMs
+                doOutput = true
                 setRequestProperty(
-                    "Authorization",
-                    token,
+                    "Content-Type",
+                    "application/json",
                 )
+                setRequestProperty(
+                    "Accept",
+                    "application/json",
+                )
+                // OpenList/AList expect the raw JWT in Authorization; "Bearer <jwt>" is rejected.
+                if (token.isNotBlank()) {
+                    setRequestProperty(
+                        "Authorization",
+                        token,
+                    )
+                }
             }
+        } catch (error: Exception) {
+            // An address that is not a URL fails here, before any connection is made.
+            throw transportFailure(error)
         }
         try {
-            conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            conn.outputStream.use { stream ->
+                stream.write(body.toByteArray(Charsets.UTF_8))
+            }
             val code = conn.responseCode
             val text = (if (code in 200..299) conn.inputStream else conn.errorStream)
                 ?.bufferedReader()?.use { it.readText() }
                 .orEmpty()
-            val json = runCatching { JSONObject(text) }.getOrElse {
-                throw OpenListException("HTTP " + code + ": " + text.take(160))
-            }
+            val json = runCatching { JSONObject(text) }.getOrNull()
+                ?: throw OpenListException(
+                    message = "HTTP " + code + ": " + text.take(160),
+                    kind = classifyStatusFailure(
+                        path,
+                        code,
+                        code,
+                    ),
+                    apiCode = code,
+                )
             val apiCode = json.optInt(
                 "code",
                 code,
             )
             if (apiCode != 200) {
                 throw OpenListException(
-                    "OpenList " + apiCode + ": " +
+                    message = "OpenList " + apiCode + ": " +
                         json.optString("message").ifBlank { "unknown error" },
+                    kind = classifyStatusFailure(
+                        path,
+                        code,
+                        apiCode,
+                    ),
+                    apiCode = apiCode,
                 )
             }
             return json
+        } catch (error: OpenListException) {
+            throw error
+        } catch (error: Exception) {
+            throw transportFailure(error)
         } finally {
             conn.disconnect()
         }
     }
 
+    private fun transportFailure(error: Throwable): OpenListException = OpenListException(
+        message = error.message ?: error.javaClass.simpleName,
+        kind = classifyTransportFailure(error),
+    )
+
     companion object {
+
         fun joinPath(parent: String, name: String): String =
             if (parent.endsWith("/")) parent + name else parent + "/" + name
 

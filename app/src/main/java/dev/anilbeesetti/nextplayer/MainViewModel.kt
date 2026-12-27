@@ -25,6 +25,15 @@ class MainViewModel(private val preferencesRepository: PreferencesRepository) :
         }
     }
 
+    /** The first-run guide is shown once per install; either of its buttons ends it for good. */
+    fun dismissOnboarding() {
+        viewModelScope.launch {
+            preferencesRepository.updateApplicationPreferences { preferences ->
+                preferences.copy(onboardingDone = true)
+            }
+        }
+    }
+
     // Application preferences are observed only; this view model has no input actions.
     override fun onAction(action: Nothing) = Unit
 }

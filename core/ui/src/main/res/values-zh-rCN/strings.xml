@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name" translatable="false">nps</string>
+    <string name="app_developer" translatable="false">nps</string>
     <string name="about_name">关于</string>
     <string name="menu">菜单</string>
     <string name="player_name">播放器</string>
@@ -376,4 +378,91 @@
     <string name="reset_subtitle_position">重置字幕位置</string>
     <string name="reset_subtitle_position_desc">播放时上下拖动字幕可移动它们</string>
     <string name="waterfall">瀑布流</string>
+    <!-- 离线下载 -->
+    <string name="downloads_title">下载管理</string>
+    <string name="downloads_offline_usage">离线缓存：%1$s</string>
+    <string name="downloads_clear_all">一键清理</string>
+    <string name="downloads_clear_all_hint">一键清理会删除全部离线文件，包括未完成下载的断点数据，这些任务清理后无法续传。</string>
+    <string name="downloads_offline_empty">暂无离线文件占用空间。</string>
+    <string name="downloads_account_fallback">账号 #%1$d</string>
+    <string name="downloads_clear">清理</string>
+    <string name="downloads_directory_root">账号根目录</string>
+    <string name="downloads_tasks_title">下载任务</string>
+    <string name="downloads_tasks_empty">暂无下载任务。长按云盘视频即可加入下载。</string>
+    <string name="downloads_status_pending">等待中</string>
+    <string name="downloads_status_running">下载中</string>
+    <string name="downloads_status_paused">已暂停</string>
+    <string name="downloads_status_done">已完成</string>
+    <string name="downloads_status_failed">失败</string>
+    <string name="downloads_pause">暂停</string>
+    <string name="downloads_resume">继续</string>
+    <plurals name="downloads_file_count">
+        <item quantity="other">%d 个文件</item>
+    </plurals>
+    <string name="openlist_connect_title">连接 OpenList</string>
+    <string name="openlist_pick_folders_title">选择要列出的目录</string>
+    <string name="openlist_server_address_label">地址（如 https://your-vps）</string>
+    <string name="openlist_username_label">账号</string>
+    <string name="openlist_password_label">密码</string>
+    <string name="openlist_current_folder">当前目录：%1$s</string>
+    <string name="openlist_up_one_level">返回上一级</string>
+    <string name="openlist_no_subfolders">这个目录下没有子文件夹，可以把它本身作为索引根。</string>
+    <string name="openlist_add_current_folder">把当前目录加入列表</string>
+    <string name="openlist_no_folders_warning">不选目录时列出整台服务器：多个网盘各存一份的影片会重复出现。</string>
+    <string name="openlist_same_video_in_multiple_folders_hint">同一部影片在这些目录里各有一份时，只保留排在第一个的目录里的那份。</string>
+    <string name="openlist_sign_in_again">重新登录</string>
+    <string name="openlist_sign_in">登录</string>
+    <string name="openlist_save_and_scan">保存并扫描</string>
+    <string name="openlist_selected">已选择</string>
+    <string name="cloud_no_accounts_hint">还没有连接任何云盘。添加一个 OpenList 服务器后，登录即可勾选要索引的目录。</string>
+    <string name="cloud_listed_folders_title">列出这些目录</string>
+    <string name="cloud_no_folders_warning">还没有指定目录：正在列出整台服务器，多个网盘上的同一部影片会重复出现。</string>
+    <string name="cloud_choose_folders">选择目录</string>
+    <string name="cloud_add_server">添加服务器</string>
+    <string name="cloud_rescan">重新扫描</string>
+    <string name="cloud_scanning_scanned_dirs">正在扫描 · 已扫 %1$d 个目录</string>
+    <string name="cloud_scanning">正在扫描…</string>
+    <string name="cloud_cancel_scan">取消扫描</string>
+    <string name="playback_recovery_title">恢复播放</string>
+    <string name="playback_recovery_message">上次播放「%1$s」时应用异常退出，是否继续播放？</string>
+    <string name="ignore">忽略</string>
+    <string name="crash_log_label">崩溃记录</string>
+    <string name="crash_report_title">上一次运行的崩溃记录</string>
+    <string name="crash_report_empty">没有崩溃记录。</string>
+    <string name="crash_report_hint">把下面这段发给开发者就能定位</string>
+    <string name="close">关闭</string>
+    <string name="download_notification_channel">下载</string>
+    <string name="download_notification_progress">已下载 %1$s / %2$s</string>
+    <string name="download_notification_downloading">下载中…</string>
+    <string name="download_error_account_missing">账号不存在</string>
+    <string name="download_error_missing_url">raw_url 为空</string>
+    <string name="download_error_write_failed">无法落盘</string>
+    <plurals name="cloud_account_roots_count">
+        <item quantity="other">%1$s · %2$d 个目录</item>
+    </plurals>
+    <plurals name="cloud_indexed_videos_count">
+        <item quantity="other">已索引 %1$d 个视频</item>
+    </plurals>
+    <!-- OpenList 连接失败的四类提示 -->
+    <string name="openlist_cleartext_title">使用明文连接？</string>
+    <string name="openlist_cleartext_message">将使用明文（http）连接 %1$s，账号和密码会在网络中明文传输。确认仍要保存这个地址吗？</string>
+    <string name="openlist_cleartext_keep">仍要保存</string>
+    <string name="openlist_cleartext_use_https">改用 https</string>
+    <string name="openlist_error_network">连不上服务器：请检查地址是否正确、手机网络是否可用。</string>
+    <string name="openlist_error_credentials">账号或密码不正确，请重新输入。</string>
+    <string name="openlist_error_certificate">证书校验失败：服务器证书无效或不受信任（自签名或已过期的证书会被拒绝）。</string>
+    <string name="openlist_error_token_expired">登录已过期，请重新登录。</string>
+    <string name="openlist_error_unknown">连接失败：%1$s</string>
+    <string name="openlist_error_unknown_generic">连接失败。</string>
+    <!-- 扫描进度：总量、预计剩余、未能读取的目录 -->
+    <string name="cloud_scanning_progress">正在扫描 %1$d/%2$d 个目录</string>
+    <string name="cloud_scan_eta_minutes">预计剩余 %1$d 分 %2$d 秒</string>
+    <string name="cloud_scan_eta_seconds">预计剩余 %1$d 秒</string>
+    <string name="cloud_scan_failed_dirs">%1$d 个目录未能读取：%2$s</string>
+    <string name="cloud_retry">重试</string>
+    <!-- 首次使用引导 -->
+    <string name="onboarding_title">欢迎使用</string>
+    <string name="onboarding_message">在「设置 → OpenList 设置」里填写服务器地址和账号，勾选要索引的目录，首页就会显示里面的视频。</string>
+    <string name="onboarding_open_settings">打开 OpenList 设置</string>
+    <string name="onboarding_dismiss">稍后再说</string>
 </resources>

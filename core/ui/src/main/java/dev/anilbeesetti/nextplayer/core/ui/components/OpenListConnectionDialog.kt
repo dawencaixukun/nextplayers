@@ -21,16 +21,20 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.designsystem.NextIcons
+import java.net.URL
 import kotlinx.coroutines.launch
 
 /**
@@ -77,7 +81,8 @@ fun OpenListConnectionDialog(
         )
     }
     var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    // The throwable is kept, not its text: the hint depends on the failure category.
+    var error by remember { mutableStateOf<Throwable?>(null) }
     var token by remember { mutableStateOf(initialToken) }
 
     val scope = rememberCoroutineScope()
@@ -85,6 +90,11 @@ fun OpenListConnectionDialog(
     var path by remember { mutableStateOf("/") }
     var dirs by remember { mutableStateOf<List<String>>(emptyList()) }
     var picked by remember { mutableStateOf(initialRoots.toSet()) }
+
+    // Hosts the user already accepted as http during this dialog. Nothing is persisted, so a new
+    // session asks again, while changing only the port or the password of the same host does not.
+    var httpConfirmHost by remember { mutableStateOf<String?>(null) }
+    val confirmedHttpHosts = remember { mutableStateListOf<String>() }
 
     // Every time the browsed path changes, ask the server for its sub-directories.
     LaunchedEffect(
@@ -100,14 +110,40 @@ fun OpenListConnectionDialog(
             path,
         ).fold(
             onSuccess = { names -> dirs = names },
-            onFailure = { throwable -> error = throwable.message ?: "读取目录失败" },
+            onFailure = { throwable -> error = throwable },
         )
         busy = false
     }
 
+    fun startLogin() {
+        scope.launch {
+            busy = true
+            error = null
+            onLogin(
+                baseUrl,
+                username,
+                password,
+            )
+                .onSuccess { fresh ->
+                    token = fresh
+                    step = Step.DIRECTORIES
+                    path = "/"
+                }
+                .onFailure { throwable ->
+                    error = throwable
+                }
+            busy = false
+        }
+    }
+
     val title = when (step) {
-        Step.CREDENTIALS -> "连接 OpenList"
-        Step.DIRECTORIES -> "选择要列出的目录"
+        Step.CREDENTIALS -> stringResource(id = R.string.openlist_connect_title)
+        Step.DIRECTORIES -> stringResource(id = R.string.openlist_pick_folders_title)
+    }
+
+    val confirmLabel = when (step) {
+        Step.CREDENTIALS -> stringResource(id = R.string.openlist_sign_in)
+        Step.DIRECTORIES -> stringResource(id = R.string.openlist_save_and_scan)
     }
 
     AlertDialog(
@@ -120,20 +156,26 @@ fun OpenListConnectionDialog(
                         OutlinedTextField(
                             value = baseUrl,
                             onValueChange = { baseUrl = it },
-                            label = { Text("地址（如 https://your-vps）") },
+                            label = {
+                                Text(stringResource(id = R.string.openlist_server_address_label))
+                            },
                             singleLine = true,
                         )
                         OutlinedTextField(
                             value = username,
                             onValueChange = { username = it },
-                            label = { Text("账号") },
+                            label = {
+                                Text(stringResource(id = R.string.openlist_username_label))
+                            },
                             singleLine = true,
                             modifier = Modifier.padding(top = 8.dp),
                         )
                         OutlinedTextField(
                             value = password,
                             onValueChange = { password = it },
-                            label = { Text("密码") },
+                            label = {
+                                Text(stringResource(id = R.string.openlist_password_label))
+                            },
                             singleLine = true,
                             visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(
@@ -145,12 +187,15 @@ fun OpenListConnectionDialog(
 
                     Step.DIRECTORIES -> {
                         Text(
-                            text = "当前目录：" + path,
+                            text = stringResource(
+                                R.string.openlist_current_folder,
+                                path,
+                            ),
                             style = MaterialTheme.typography.labelLarge,
                         )
                         if (path != "/") {
                             TextButton(onClick = { path = parentOf(path) }) {
-                                Text("返回上一级")
+                                Text(stringResource(id = R.string.openlist_up_one_level))
                             }
                         }
                         if (busy) {
@@ -185,17 +230,17 @@ fun OpenListConnectionDialog(
                         }
                         if (dirs.isEmpty() && !busy) {
                             Text(
-                                text = "这个目录下没有子文件夹，可以把它本身作为索引根。",
+                                text = stringResource(id = R.string.openlist_no_subfolders),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         TextButton(onClick = { picked = picked + path }) {
-                            Text("把当前目录加入列表")
+                            Text(stringResource(id = R.string.openlist_add_current_folder))
                         }
                         if (picked.isEmpty()) {
                             Text(
-                                text = "不选目录时列出整台服务器：多个网盘各存一份的影片会重复出现。",
+                                text = stringResource(id = R.string.openlist_no_folders_warning),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -211,28 +256,30 @@ fun OpenListConnectionDialog(
                                     modifier = Modifier.weight(1f),
                                 )
                                 TextButton(onClick = { picked = picked - root }) {
-                                    Text("移除")
+                                    Text(stringResource(id = R.string.remove))
                                 }
                             }
                         }
                         if (picked.size > 1) {
                             Text(
-                                text = "同一部影片在这些目录里各有一份时，只保留排在第一个的目录里的那份。",
+                                text = stringResource(
+                                    id = R.string.openlist_same_video_in_multiple_folders_hint,
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         if (error != null) {
                             TextButton(onClick = { step = Step.CREDENTIALS }) {
-                                Text("重新登录")
+                                Text(stringResource(id = R.string.openlist_sign_in_again))
                             }
                         }
                     }
                 }
 
-                error?.let { message ->
+                error?.let { failure ->
                     Text(
-                        text = message,
+                        text = openListErrorMessage(failure),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(top = 8.dp),
@@ -245,23 +292,13 @@ fun OpenListConnectionDialog(
                 enabled = !busy,
                 onClick = {
                     when (step) {
-                        Step.CREDENTIALS -> scope.launch {
-                            busy = true
-                            error = null
-                            onLogin(
-                                baseUrl,
-                                username,
-                                password,
-                            )
-                                .onSuccess { fresh ->
-                                    token = fresh
-                                    step = Step.DIRECTORIES
-                                    path = "/"
-                                }
-                                .onFailure { throwable ->
-                                    error = throwable.message ?: "登录失败"
-                                }
-                            busy = false
+                        Step.CREDENTIALS -> {
+                            val host = httpHostOf(baseUrl)
+                            if (host != null && host !in confirmedHttpHosts) {
+                                httpConfirmHost = host
+                            } else {
+                                startLogin()
+                            }
                         }
 
                         Step.DIRECTORIES -> {
@@ -276,13 +313,48 @@ fun OpenListConnectionDialog(
                     }
                 },
             ) {
-                Text(if (step == Step.CREDENTIALS) "登录" else "保存并扫描")
+                Text(confirmLabel)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
+            TextButton(onClick = onDismiss) { Text(stringResource(id = R.string.cancel)) }
         },
     )
+
+    httpConfirmHost?.let { host ->
+        AlertDialog(
+            onDismissRequest = { httpConfirmHost = null },
+            title = { Text(stringResource(id = R.string.openlist_cleartext_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        id = R.string.openlist_cleartext_message,
+                        host,
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmedHttpHosts += host
+                        httpConfirmHost = null
+                        startLogin()
+                    },
+                ) { Text(stringResource(id = R.string.openlist_cleartext_keep)) }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        baseUrl = baseUrl.trim().replaceFirst(
+                            Regex("(?i)^http://"),
+                            "https://",
+                        )
+                        httpConfirmHost = null
+                    },
+                ) { Text(stringResource(id = R.string.openlist_cleartext_use_https)) }
+            },
+        )
+    }
 }
 
 @Composable
@@ -298,7 +370,11 @@ private fun DirectoryRow(
     ) {
         Icon(
             imageVector = if (checked) NextIcons.Check else NextIcons.Folder,
-            contentDescription = if (checked) "已选择" else null,
+            contentDescription = if (checked) {
+                stringResource(id = R.string.openlist_selected)
+            } else {
+                null
+            },
             tint = if (checked) {
                 MaterialTheme.colorScheme.primary
             } else {
@@ -326,6 +402,13 @@ private enum class Step { CREDENTIALS, DIRECTORIES }
 
 private fun joinPath(parent: String, name: String): String =
     if (parent.endsWith("/")) parent + name else parent + "/" + name
+
+/** Host of [baseUrl] when it uses http, or null for https and malformed input. */
+private fun httpHostOf(baseUrl: String): String? {
+    val trimmed = baseUrl.trim()
+    if (!trimmed.lowercase().startsWith("http://")) return null
+    return runCatching { URL(trimmed).host }.getOrNull()?.lowercase()?.takeIf { it.isNotEmpty() }
+}
 
 private fun parentOf(path: String): String {
     val trimmed = path.trimEnd('/')

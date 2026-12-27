@@ -22,13 +22,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.anilbeesetti.nextplayer.core.model.OpenListErrorKind
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.components.ClickablePreferenceItem
 import dev.anilbeesetti.nextplayer.core.ui.components.NextTopAppBar
 import dev.anilbeesetti.nextplayer.core.ui.components.OpenListConnectionDialog
+import dev.anilbeesetti.nextplayer.core.ui.components.openListErrorMessage
 import dev.anilbeesetti.nextplayer.core.ui.designsystem.NextIcons
 
 /**
@@ -94,8 +97,12 @@ internal fun CloudSettingsScreenContent(
                     } else {
                         account.name
                     },
-                    description = account.baseUrl +
-                        " · " + account.roots.size + " 个目录",
+                    description = pluralStringResource(
+                        R.plurals.cloud_account_roots_count,
+                        account.roots.size,
+                        account.baseUrl,
+                        account.roots.size,
+                    ),
                     icon = NextIcons.Cloud,
                     onClick = { onAction(CloudSettingsAction.SwitchAccount(account.id)) },
                     isFirstItem = index == 0,
@@ -105,7 +112,7 @@ internal fun CloudSettingsScreenContent(
 
             if (state.accounts.isEmpty()) {
                 Text(
-                    text = "还没有连接任何云盘。添加一个 OpenList 服务器后，登录即可勾选要索引的目录。",
+                    text = stringResource(id = R.string.cloud_no_accounts_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -113,13 +120,13 @@ internal fun CloudSettingsScreenContent(
 
             if (state.accounts.isNotEmpty()) {
                 Text(
-                    text = "列出这些目录",
+                    text = stringResource(id = R.string.cloud_listed_folders_title),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (state.connection.roots.isEmpty()) {
                     Text(
-                        text = "还没有指定目录：正在列出整台服务器，多个网盘上的同一部影片会重复出现。",
+                        text = stringResource(id = R.string.cloud_no_folders_warning),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -140,53 +147,106 @@ internal fun CloudSettingsScreenContent(
                                     onAction(CloudSettingsAction.RemoveRoot(root))
                                 },
                             ) {
-                                Text("移除")
+                                Text(stringResource(id = R.string.remove))
                             }
                         }
                     }
                 }
                 FilledTonalButton(onClick = { onAction(CloudSettingsAction.PickDirectories) }) {
-                    Text("选择目录")
+                    Text(stringResource(id = R.string.cloud_choose_folders))
                 }
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilledTonalButton(onClick = { onAction(CloudSettingsAction.AddAccount) }) {
-                    Text("添加服务器")
+                    Text(stringResource(id = R.string.cloud_add_server))
                 }
                 if (state.accounts.isNotEmpty()) {
                     FilledTonalButton(
                         enabled = !state.scanning,
                         onClick = { onAction(CloudSettingsAction.Rescan) },
-                    ) { Text("重新扫描") }
+                    ) { Text(stringResource(id = R.string.cloud_rescan)) }
                 }
             }
 
             Text(
                 text = when {
+                    state.scanning && state.totalDirs > 0 ->
+                        stringResource(
+                            id = R.string.cloud_scanning_progress,
+                            state.scannedDirs,
+                            state.totalDirs,
+                        )
+
                     state.scanning && state.scannedDirs > 0 ->
-                        "正在扫描 · 已扫 " + state.scannedDirs + " 个目录"
+                        stringResource(
+                            R.string.cloud_scanning_scanned_dirs,
+                            state.scannedDirs,
+                        )
 
-                    state.scanning -> "正在扫描…"
+                    state.scanning -> stringResource(id = R.string.cloud_scanning)
 
-                    else -> "已索引 " + state.videoCount + " 个视频"
+                    else -> pluralStringResource(
+                        R.plurals.cloud_indexed_videos_count,
+                        state.videoCount,
+                        state.videoCount,
+                    )
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             if (state.scanning) {
+                state.etaSeconds?.let { seconds ->
+                    Text(
+                        text = etaText(seconds = seconds),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 TextButton(onClick = { onAction(CloudSettingsAction.CancelScan) }) {
-                    Text("取消扫描")
+                    Text(stringResource(id = R.string.cloud_cancel_scan))
                 }
             }
 
-            state.error?.let { message ->
+            if (state.failedDirs.isNotEmpty()) {
+                val more = if (state.failedDirs.size > FAILED_DIRS_SHOWN) "…" else ""
+                val listed = state.failedDirs.take(FAILED_DIRS_SHOWN).joinToString(", ") + more
                 Text(
-                    text = message,
+                    text = stringResource(
+                        id = R.string.cloud_scan_failed_dirs,
+                        state.failedDirs.size,
+                        listed,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )
+                if (!state.scanning) {
+                    TextButton(onClick = { onAction(CloudSettingsAction.RetryFailedDirs) }) {
+                        Text(stringResource(id = R.string.cloud_retry))
+                    }
+                }
+            }
+
+            if (state.error != null || state.scanErrorKind != null) {
+                Text(
+                    text = openListErrorMessage(
+                        kind = state.scanErrorKind,
+                        detail = state.error,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+
+            if (state.scanErrorKind == OpenListErrorKind.TOKEN_EXPIRED &&
+                state.accounts.isNotEmpty()
+            ) {
+                TextButton(
+                    onClick = { onAction(CloudSettingsAction.EditAccount(state.activeId)) },
+                ) {
+                    Text(stringResource(id = R.string.openlist_sign_in_again))
+                }
             }
         }
     }
@@ -215,4 +275,22 @@ internal fun CloudSettingsScreenContent(
             },
         )
     }
+}
+
+/** Failed directories named in the hint before the list is cut off with an ellipsis. */
+private const val FAILED_DIRS_SHOWN = 3
+
+/** Remaining time of the running scan, as minutes and seconds or plain seconds. */
+@Composable
+private fun etaText(seconds: Long): String = if (seconds >= 60) {
+    stringResource(
+        id = R.string.cloud_scan_eta_minutes,
+        (seconds / 60).toInt(),
+        (seconds % 60).toInt(),
+    )
+} else {
+    stringResource(
+        id = R.string.cloud_scan_eta_seconds,
+        seconds.toInt(),
+    )
 }

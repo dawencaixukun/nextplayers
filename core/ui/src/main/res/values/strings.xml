@@ -397,4 +397,94 @@
     <string name="plugin_import_hint">Import a plugin zip (manifest.json + endpoints.json) packaged from a website</string>
     <string name="cloud_storage_description">OpenList server, account and indexed folders</string>
     <string name="waterfall">Waterfall</string>
+    <!-- Offline downloads -->
+    <string name="downloads_title">Downloads</string>
+    <string name="downloads_offline_usage">Offline storage: %1$s</string>
+    <string name="downloads_clear_all">Clear all</string>
+    <string name="downloads_clear_all_hint">Clearing also removes the partial data of unfinished downloads, so those tasks can no longer resume.</string>
+    <string name="downloads_offline_empty">Nothing is stored offline yet.</string>
+    <string name="downloads_account_fallback">Account #%1$d</string>
+    <string name="downloads_clear">Clear</string>
+    <string name="downloads_directory_root">Account root</string>
+    <string name="downloads_tasks_title">Download tasks</string>
+    <string name="downloads_tasks_empty">No download tasks yet. Long-press a cloud video to add it to downloads.</string>
+    <string name="downloads_status_pending">Waiting</string>
+    <string name="downloads_status_running">Downloading</string>
+    <string name="downloads_status_paused">Paused</string>
+    <string name="downloads_status_done">Done</string>
+    <string name="downloads_status_failed">Failed</string>
+    <string name="downloads_pause">Pause</string>
+    <string name="downloads_resume">Resume</string>
+    <plurals name="downloads_file_count">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+    <string name="openlist_connect_title">Connect to OpenList</string>
+    <string name="openlist_pick_folders_title">Choose folders to list</string>
+    <string name="openlist_server_address_label">Address (e.g. https://your-vps)</string>
+    <string name="openlist_username_label">Account</string>
+    <string name="openlist_password_label">Password</string>
+    <string name="openlist_current_folder">Current folder: %1$s</string>
+    <string name="openlist_up_one_level">Up one level</string>
+    <string name="openlist_no_subfolders">No subfolders here. You can add this folder itself as an index root.</string>
+    <string name="openlist_add_current_folder">Add current folder</string>
+    <string name="openlist_no_folders_warning">With no folders selected, the whole server is listed: the same video stored on several drives will show up twice.</string>
+    <string name="openlist_same_video_in_multiple_folders_hint">When the same video exists in several of these folders, only the copy in the first one is kept.</string>
+    <string name="openlist_sign_in_again">Sign in again</string>
+    <string name="openlist_cleartext_title">Connect over plain HTTP?</string>
+    <string name="openlist_cleartext_message">This connects to %1$s over plain HTTP (http): your username and password travel unencrypted. Save this address anyway?</string>
+    <string name="openlist_cleartext_keep">Save anyway</string>
+    <string name="openlist_cleartext_use_https">Use HTTPS</string>
+    <string name="openlist_sign_in">Sign in</string>
+    <string name="openlist_save_and_scan">Save and scan</string>
+    <string name="openlist_selected">Selected</string>
+    <string name="cloud_no_accounts_hint">No cloud drive connected yet. Add an OpenList server and sign in to pick the folders to index.</string>
+    <string name="cloud_listed_folders_title">Listed folders</string>
+    <string name="cloud_no_folders_warning">No folders chosen: the whole server is being listed, so the same video on several drives will show up twice.</string>
+    <string name="cloud_choose_folders">Choose folders</string>
+    <string name="cloud_add_server">Add server</string>
+    <string name="cloud_rescan">Rescan</string>
+    <string name="cloud_scanning_scanned_dirs">Scanning · %1$d folders scanned</string>
+    <string name="cloud_scanning">Scanning…</string>
+    <string name="cloud_cancel_scan">Cancel scan</string>
+    <string name="playback_recovery_title">Resume playback</string>
+    <string name="playback_recovery_message">The app closed unexpectedly while playing “%1$s”. Continue playing?</string>
+    <string name="ignore">Ignore</string>
+    <string name="crash_log_label">Crash log</string>
+    <string name="crash_report_title">Crash log from the last run</string>
+    <string name="crash_report_empty">No crash log.</string>
+    <string name="crash_report_hint">Send the text below to the developer to help locate the problem</string>
+    <string name="close">Close</string>
+    <string name="download_notification_channel">Downloads</string>
+    <string name="download_notification_progress">Downloaded %1$s / %2$s</string>
+    <string name="download_notification_downloading">Downloading…</string>
+    <string name="download_error_account_missing">Account not found</string>
+    <string name="download_error_missing_url">Server returned no download URL</string>
+    <string name="download_error_write_failed">Couldn\'t save the file</string>
+    <plurals name="cloud_account_roots_count">
+        <item quantity="one">%1$s · %2$d folder</item>
+        <item quantity="other">%1$s · %2$d folders</item>
+    </plurals>
+    <plurals name="cloud_indexed_videos_count">
+        <item quantity="one">Indexed %1$d video</item>
+        <item quantity="other">Indexed %1$d videos</item>
+    </plurals>
+    <!-- OpenList connection errors: the four categories the user can act on. -->
+    <string name="openlist_error_network">Cannot reach the server. Check the address and that the phone is online.</string>
+    <string name="openlist_error_credentials">Wrong username or password.</string>
+    <string name="openlist_error_certificate">The server certificate could not be verified. Self-signed or expired certificates are rejected.</string>
+    <string name="openlist_error_token_expired">Sign-in has expired. Sign in again.</string>
+    <string name="openlist_error_unknown">Connection failed: %1$s</string>
+    <string name="openlist_error_unknown_generic">Connection failed.</string>
+    <!-- Scan progress: total, remaining time, unreadable folders. -->
+    <string name="cloud_scanning_progress">Scanning %1$d/%2$d folders</string>
+    <string name="cloud_scan_eta_minutes">%1$d min %2$d s left</string>
+    <string name="cloud_scan_eta_seconds">%1$d s left</string>
+    <string name="cloud_scan_failed_dirs">Couldn\'t read %1$d folders: %2$s</string>
+    <string name="cloud_retry">Retry</string>
+    <!-- First-run guide. -->
+    <string name="onboarding_title">Welcome</string>
+    <string name="onboarding_message">Connect your OpenList server in Settings → OpenList settings; after you pick the folders to index, your videos show up here.</string>
+    <string name="onboarding_open_settings">Open OpenList settings</string>
+    <string name="onboarding_dismiss">Not now</string>
 </resources>

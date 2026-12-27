@@ -42,6 +42,9 @@ data class ApplicationPreferences(
     val thumbnailGenerationStrategy: ThumbnailGenerationStrategy =
         ThumbnailGenerationStrategy.FRAME_AT_PERCENTAGE,
     val thumbnailFramePosition: Float = DEFAULT_THUMBNAIL_FRAME_POSITION,
+
+    /** False until the first-run guide has been shown and dismissed once. */
+    val onboardingDone: Boolean = false,
 ) {
 
     companion object {
