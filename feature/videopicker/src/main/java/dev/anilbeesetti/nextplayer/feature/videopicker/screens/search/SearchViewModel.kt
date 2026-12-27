@@ -316,7 +316,12 @@ class SearchViewModel(
                 }
             }
             source?.takeIf { it.url.isNotBlank() }?.let { stream ->
-                output.playStream(stream.url.toUri(), stream.headers, stream.mimeType, stream.userAgent)
+                output.playStream(
+                    stream.url.toUri(),
+                    stream.headers,
+                    stream.mimeType,
+                    stream.userAgent,
+                )
             }
         }
     }

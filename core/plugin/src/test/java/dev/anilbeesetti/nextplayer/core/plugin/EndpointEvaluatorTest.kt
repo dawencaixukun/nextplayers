@@ -251,11 +251,23 @@ class EndpointEvaluatorTest {
             spec,
             "{\"data\":{\"play\":\"https://cdn.example.com/v.m3u8\",\"ua\":\"MyAgent/1.0\"}}",
         )
-        assertEquals("https://cdn.example.com/v.m3u8", fields["url"])
-        assertEquals("application/vnd.apple.mpegurl", fields["mimeType"])
-        assertEquals("MyAgent/1.0", fields["userAgent"])
+        assertEquals(
+            "https://cdn.example.com/v.m3u8",
+            fields["url"],
+        )
+        assertEquals(
+            "application/vnd.apple.mpegurl",
+            fields["mimeType"],
+        )
+        assertEquals(
+            "MyAgent/1.0",
+            fields["userAgent"],
+        )
         val headers = fields["headers"] as JSONObject
-        assertEquals("https://example.com/", headers.getString("Referer"))
+        assertEquals(
+            "https://example.com/",
+            headers.getString("Referer"),
+        )
     }
 
     @Test
@@ -268,8 +280,14 @@ class EndpointEvaluatorTest {
             spec,
             "<video src=\"https://cdn.example.com/a.mp4\"></video>",
         )
-        assertEquals("https://cdn.example.com/a.mp4", fields["url"])
+        assertEquals(
+            "https://cdn.example.com/a.mp4",
+            fields["url"],
+        )
         val headers = fields["headers"] as JSONObject
-        assertEquals("https://example.com/", headers.getString("Referer"))
+        assertEquals(
+            "https://example.com/",
+            headers.getString("Referer"),
+        )
     }
 }

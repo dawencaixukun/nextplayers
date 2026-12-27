@@ -187,9 +187,13 @@ object EndpointEvaluator {
             }
 
             is Boolean -> nextSpec
+
             else -> false
         }
-        return EndpointResult(items, hasMore)
+        return EndpointResult(
+            items,
+            hasMore,
+        )
     }
 
     /** Truthiness of a JSON value as used by JSON nextPage. */

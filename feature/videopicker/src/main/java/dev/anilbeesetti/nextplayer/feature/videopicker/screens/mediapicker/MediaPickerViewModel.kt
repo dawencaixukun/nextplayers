@@ -908,7 +908,12 @@ class MediaPickerViewModel(
                 if (source == null || source.url.isBlank()) {
                     stateInternal.update { it.copy(cloudError = "无法解析播放地址：" + video.displayName) }
                 } else {
-                    output.playStream(source.url.toUri(), source.headers, source.mimeType, source.userAgent)
+                    output.playStream(
+                        source.url.toUri(),
+                        source.headers,
+                        source.mimeType,
+                        source.userAgent,
+                    )
                 }
             }
             return

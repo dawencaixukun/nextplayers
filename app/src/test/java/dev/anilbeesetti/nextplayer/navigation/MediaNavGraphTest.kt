@@ -154,10 +154,21 @@ class MediaNavGraphTest {
         )
 
         val intent = shadowOf(context).nextStartedActivity
-        assertEquals(uri, intent.data)
-        assertEquals("application/vnd.apple.mpegurl", intent.type)
+        assertEquals(
+            uri,
+            intent.data,
+        )
+        assertEquals(
+            "application/vnd.apple.mpegurl",
+            intent.type,
+        )
         assertArrayEquals(
-            arrayOf("Referer", "https://example.com/", "User-Agent", "NewAgent/1.0"),
+            arrayOf(
+                "Referer",
+                "https://example.com/",
+                "User-Agent",
+                "NewAgent/1.0",
+            ),
             intent.getStringArrayExtra("headers"),
         )
     }

@@ -99,7 +99,12 @@ private fun Context.startPlayback(
         PlayerActivity::class.java,
     ).apply {
         action = Intent.ACTION_VIEW
-        data = uri
+        // setData() and setType() clear each other, so both must be applied together.
+        if (mimeType.isNullOrBlank()) {
+            data = uri
+        } else {
+            setDataAndType(uri, mimeType)
+        }
         playlist?.let {
             putExtra(
                 "video_list_is_explicit",
@@ -112,7 +117,11 @@ private fun Context.startPlayback(
         }
         val playbackHeaders = LinkedHashMap<String, String>()
         headers.forEach { (name, value) ->
-            if (userAgent == null || !name.equals("User-Agent", ignoreCase = true)) {
+            if (userAgent == null || !name.equals(
+                    "User-Agent",
+                    ignoreCase = true,
+                )
+            ) {
                 playbackHeaders[name] = value
             }
         }
@@ -123,9 +132,11 @@ private fun Context.startPlayback(
                 pairs.add(name)
                 pairs.add(value)
             }
-            putExtra("headers", pairs.toTypedArray())
+            putExtra(
+                "headers",
+                pairs.toTypedArray(),
+            )
         }
-        if (!mimeType.isNullOrBlank()) type = mimeType
         if (grantReadPermission) addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     startActivity(intent)
