@@ -465,4 +465,24 @@
     <string name="onboarding_message">在「设置 → OpenList 设置」里填写服务器地址和账号，勾选要索引的目录，首页就会显示里面的视频。</string>
     <string name="onboarding_open_settings">打开 OpenList 设置</string>
     <string name="onboarding_dismiss">稍后再说</string>
+    <!-- 云盘首页、扫描状态与云盘侧错误提示 -->
+    <string name="cloud_connect_prompt_title">还没有可播放的视频</string>
+    <string name="cloud_connect_prompt_message">连接你的 OpenList 云盘，登录后勾选要索引的目录，首页就会显示里面的视频。</string>
+    <string name="cloud_connect_button">连接云盘</string>
+    <string name="cloud_status_label">云盘：</string>
+    <string name="cloud_connection_settings">OpenList 连接设置</string>
+    <string name="cloud_continue_watching">继续观看</string>
+    <string name="cloud_local_videos">本地视频</string>
+    <string name="cloud_show_local_videos">显示本地视频文件</string>
+    <string name="action_download">下载</string>
+    <string name="openlist_scan_failed">OpenList 扫描失败</string>
+    <string name="cloud_page_load_failed">分页失败</string>
+    <string name="cloud_rename_failed">重命名失败：文件名无效或服务端拒绝</string>
+    <string name="cloud_download_queued">已加入下载队列 %1$d 个视频</string>
+    <string name="cloud_plugin_load_failed">插件加载失败：%1$s（%2$s）</string>
+    <string name="cloud_plugin_load_failed_plain">插件加载失败</string>
+    <string name="cloud_plugin_load_unknown">未知加载失败</string>
+    <string name="cloud_load_failed">加载失败</string>
+    <string name="cloud_play_url_resolve_failed">无法解析播放地址：%1$s</string>
+    <string name="cloud_play_link_failed">无法获取播放直链：%1$s</string>
 </resources>

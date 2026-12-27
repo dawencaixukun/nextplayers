@@ -19,8 +19,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.designsystem.NextIcons
 
 /**
@@ -60,20 +62,20 @@ fun CloudConnectPrompt(contentPadding: PaddingValues, onConnect: () -> Unit) {
         }
         Spacer(modifier = Modifier.size(16.dp))
         Text(
-            text = "还没有可播放的视频",
+            text = stringResource(R.string.cloud_connect_prompt_title),
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.size(8.dp))
         Text(
-            text = "连接你的 OpenList 云盘，登录后勾选要索引的目录，首页就会显示里面的视频。",
+            text = stringResource(R.string.cloud_connect_prompt_message),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.size(20.dp))
         FilledTonalButton(onClick = onConnect) {
-            Text("连接云盘")
+            Text(stringResource(R.string.cloud_connect_button))
         }
     }
 }

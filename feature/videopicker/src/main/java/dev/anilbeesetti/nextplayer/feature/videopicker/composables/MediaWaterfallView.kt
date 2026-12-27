@@ -52,6 +52,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -64,6 +65,7 @@ import dev.anilbeesetti.nextplayer.core.model.Folder
 import dev.anilbeesetti.nextplayer.core.model.MediaLayoutMode
 import dev.anilbeesetti.nextplayer.core.model.MediaViewMode
 import dev.anilbeesetti.nextplayer.core.model.Video
+import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.extensions.plus
 import dev.anilbeesetti.nextplayer.feature.videopicker.state.ContinueRow
 import dev.anilbeesetti.nextplayer.feature.videopicker.state.FeedRow
@@ -801,15 +803,18 @@ private fun ScanProgressBar(scannedDirs: Int, onCancel: () -> Unit) {
         ) {
             Text(
                 text = if (scannedDirs > 0) {
-                    "正在扫描云盘 · 已扫 " + scannedDirs + " 个目录"
+                    stringResource(
+                        R.string.cloud_scanning_scanned_dirs,
+                        scannedDirs,
+                    )
                 } else {
-                    "正在扫描云盘…"
+                    stringResource(R.string.cloud_scanning)
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onCancel) { Text("取消") }
+            TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
         }
     }
 }
@@ -850,7 +855,8 @@ private fun FolderRow(
  * Cloud status footer.
  *
  * Silent while everything works: an idle library should not end with a permanent
- * "重新扫描 / OpenList 连接设置" row, so the controls only appear when there is something to fix.
+ * rescan / OpenList connection settings row, so the controls only appear when there is something
+ * to fix.
  */
 @Composable
 private fun CloudStatus(
@@ -873,7 +879,7 @@ private fun CloudStatus(
     }
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Text(
-            text = "云盘：",
+            text = stringResource(R.string.cloud_status_label),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.error,
             maxLines = 2,
@@ -886,8 +892,10 @@ private fun CloudStatus(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        TextButton(onClick = onRefresh) { Text("重新扫描") }
-        TextButton(onClick = onConfigure) { Text("OpenList 连接设置") }
+        TextButton(onClick = onRefresh) { Text(stringResource(R.string.cloud_rescan)) }
+        TextButton(onClick = onConfigure) {
+            Text(stringResource(R.string.cloud_connection_settings))
+        }
     }
 }
 
@@ -902,7 +910,7 @@ private fun CloudStatus(
 private fun ContinueStrip(rows: List<ContinueRow>, onClick: (Video) -> Unit) {
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Text(
-            text = "继续观看",
+            text = stringResource(R.string.cloud_continue_watching),
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(
                 start = 4.dp,

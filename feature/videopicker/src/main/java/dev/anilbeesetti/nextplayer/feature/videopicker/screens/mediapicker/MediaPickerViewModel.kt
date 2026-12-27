@@ -317,7 +317,10 @@ class MediaPickerViewModel(
                 runCatching { openListIndexRepository.scan(forceFullScan = false) }
                     .onFailure { error ->
                         stateInternal.update {
-                            it.copy(cloudError = error.message ?: "OpenList 扫描失败")
+                            it.copy(
+                                cloudError = error.message
+                                    ?: context.getString(R.string.openlist_scan_failed),
+                            )
                         }
                     }
             }
@@ -342,7 +345,8 @@ class MediaPickerViewModel(
                 stateInternal.update {
                     it.copy(
                         cloudLoading = false,
-                        cloudError = error.message ?: "分页失败",
+                        cloudError = error.message
+                            ?: context.getString(R.string.cloud_page_load_failed),
                     )
                 }
                 return
@@ -512,7 +516,8 @@ class MediaPickerViewModel(
             stateInternal.update {
                 it.copy(
                     cloudLoading = false,
-                    cloudError = error.message ?: "分页失败",
+                    cloudError = error.message
+                        ?: context.getString(R.string.cloud_page_load_failed),
                 )
             }
             return
@@ -540,7 +545,7 @@ class MediaPickerViewModel(
                 password = password,
             )
         }.mapCatching { token ->
-            require(token.isNotBlank()) { "登录失败：账号或密码不正确" }
+            require(token.isNotBlank()) { context.getString(R.string.openlist_error_credentials) }
             token
         }
 
@@ -591,7 +596,10 @@ class MediaPickerViewModel(
             }
             Toast.makeText(
                 context,
-                "已加入下载队列 " + queued + " 个视频",
+                context.getString(
+                    R.string.cloud_download_queued,
+                    queued,
+                ),
                 Toast.LENGTH_SHORT,
             ).show()
         }
@@ -603,7 +611,10 @@ class MediaPickerViewModel(
             runCatching { openListIndexRepository.scan(forceFullScan = true) }
                 .onFailure { error ->
                     stateInternal.update {
-                        it.copy(cloudError = error.message ?: "OpenList 扫描失败")
+                        it.copy(
+                            cloudError = error.message
+                                ?: context.getString(R.string.openlist_scan_failed),
+                        )
                     }
                     return@launch
                 }
@@ -626,7 +637,9 @@ class MediaPickerViewModel(
                 )
             }.getOrNull()
             if (updated == null) {
-                stateInternal.update { it.copy(cloudError = "重命名失败：文件名无效或服务端拒绝") }
+                stateInternal.update {
+                    it.copy(cloudError = context.getString(R.string.cloud_rename_failed))
+                }
                 return@launch
             }
             cloudFeed.renamed(
@@ -752,8 +765,16 @@ class MediaPickerViewModel(
                 )
                 val detail =
                     feed.exceptionOrNull()?.let { it::class.simpleName + ": " + it.message }
-                        ?: "未知加载失败"
-                stateInternal.update { it.copy(cloudError = "插件加载失败：$sourceId ($detail)") }
+                        ?: context.getString(R.string.cloud_plugin_load_unknown)
+                stateInternal.update {
+                    it.copy(
+                        cloudError = context.getString(
+                            R.string.cloud_plugin_load_failed,
+                            sourceId,
+                            detail,
+                        ),
+                    )
+                }
                 return@launch
             }
             pluginFeed = feed.getOrNull()
@@ -779,8 +800,8 @@ class MediaPickerViewModel(
                 stateInternal.update {
                     it.copy(
                         cloudLoading = false,
-                        cloudError =
-                            error.message ?: "插件加载失败",
+                        cloudError = error.message
+                            ?: context.getString(R.string.cloud_plugin_load_failed_plain),
                     )
                 }
                 return@launch
@@ -844,7 +865,7 @@ class MediaPickerViewModel(
                 it.copy(
                     cloudLoading = false,
                     cloudError =
-                        error.message ?: "加载失败",
+                        error.message ?: context.getString(R.string.cloud_load_failed),
                 )
             }
             return
@@ -906,7 +927,14 @@ class MediaPickerViewModel(
                     }
                 }.getOrNull()
                 if (source == null || source.url.isBlank()) {
-                    stateInternal.update { it.copy(cloudError = "无法解析播放地址：" + video.displayName) }
+                    stateInternal.update {
+                        it.copy(
+                            cloudError = context.getString(
+                                R.string.cloud_play_url_resolve_failed,
+                                video.displayName,
+                            ),
+                        )
+                    }
                 } else {
                     output.playStream(
                         source.url.toUri(),
@@ -931,7 +959,12 @@ class MediaPickerViewModel(
             }.getOrNull()
             if (url.isNullOrBlank()) {
                 stateInternal.update {
-                    it.copy(cloudError = "无法获取播放直链：" + video.displayName)
+                    it.copy(
+                        cloudError = context.getString(
+                            R.string.cloud_play_link_failed,
+                            video.displayName,
+                        ),
+                    )
                 }
             } else {
                 output.playVideo(url.toUri())
@@ -949,7 +982,7 @@ class MediaPickerViewModel(
                 val sortChanged = previous.sortBy != preferences.sortBy ||
                     previous.sortOrder != preferences.sortOrder
                 // The folder rows are derived from the browsing mode, so a mode switch has to
-                // rebuild the feed; otherwise "文件夹" would still show a flat video wall.
+                // rebuild the feed; otherwise the folder view would still show a flat video wall.
                 val modeChanged = previous.mediaViewMode != preferences.mediaViewMode
                 if ((sortChanged || modeChanged) && folderPath == null) {
                     if (pluginFeed != null) pluginHome() else reloadCloudFromTop()

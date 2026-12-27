@@ -96,13 +96,13 @@ fun QuickSettingsDialog(
                         ) { Text(text = viewMode.name()) }
                     }
                 }
-                DialogSectionTitle(text = "本地视频")
+                DialogSectionTitle(text = stringResource(R.string.cloud_local_videos))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(text = "显示本地视频文件")
+                    Text(text = stringResource(R.string.cloud_show_local_videos))
                     Switch(
                         checked = preferences.showLocalVideos,
                         onCheckedChange = {

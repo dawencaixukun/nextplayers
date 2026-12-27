@@ -487,4 +487,24 @@
     <string name="onboarding_message">Connect your OpenList server in Settings → OpenList settings; after you pick the folders to index, your videos show up here.</string>
     <string name="onboarding_open_settings">Open OpenList settings</string>
     <string name="onboarding_dismiss">Not now</string>
+    <!-- Cloud library home, scan footer and cloud-side error messages. -->
+    <string name="cloud_connect_prompt_title">No playable videos yet</string>
+    <string name="cloud_connect_prompt_message">Connect your OpenList drive, sign in and pick the folders to index; its videos will then show up here.</string>
+    <string name="cloud_connect_button">Connect cloud drive</string>
+    <string name="cloud_status_label">Cloud drive:</string>
+    <string name="cloud_connection_settings">OpenList connection settings</string>
+    <string name="cloud_continue_watching">Continue watching</string>
+    <string name="cloud_local_videos">Local videos</string>
+    <string name="cloud_show_local_videos">Show local video files</string>
+    <string name="action_download">Download</string>
+    <string name="openlist_scan_failed">OpenList scan failed</string>
+    <string name="cloud_page_load_failed">Couldn\'t load the next page</string>
+    <string name="cloud_rename_failed">Rename failed: invalid file name or rejected by the server</string>
+    <string name="cloud_download_queued">Added %1$d videos to downloads</string>
+    <string name="cloud_plugin_load_failed">Plugin failed to load: %1$s (%2$s)</string>
+    <string name="cloud_plugin_load_failed_plain">Plugin failed to load</string>
+    <string name="cloud_plugin_load_unknown">unknown error</string>
+    <string name="cloud_load_failed">Couldn\'t load</string>
+    <string name="cloud_play_url_resolve_failed">Couldn\'t resolve the playback address: %1$s</string>
+    <string name="cloud_play_link_failed">Couldn\'t get a direct playback link: %1$s</string>
 </resources>

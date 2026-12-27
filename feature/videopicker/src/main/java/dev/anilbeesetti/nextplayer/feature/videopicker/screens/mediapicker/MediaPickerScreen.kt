@@ -1138,7 +1138,7 @@ private fun SelectionActionsSheet(
                     SelectionAction(
                         isTv = isTv,
                         imageVector = NextIcons.Download,
-                        title = "下载",
+                        title = stringResource(R.string.action_download),
                         onClick = onDownloadAction,
                     )
                 }
