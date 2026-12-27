@@ -1,5 +1,6 @@
 package dev.anilbeesetti.nextplayer.core.data.repository
 
+import dev.anilbeesetti.nextplayer.core.common.net.CleartextPolicy
 import dev.anilbeesetti.nextplayer.core.data.openlist.SecretStore
 import dev.anilbeesetti.nextplayer.core.database.entities.OpenListAccountEntity
 import dev.anilbeesetti.nextplayer.core.database.entities.rootList
@@ -40,4 +41,4 @@ fun OpenListAccountEntity.toAccount(secretStore: SecretStore): OpenListAccount =
     password = secretStore.decrypt(password),
     token = secretStore.decrypt(token),
     roots = rootList(),
-)
+).also { account -> CleartextPolicy.declareBaseUrl(account.baseUrl) }

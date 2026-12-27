@@ -21,7 +21,7 @@ import org.koin.core.annotation.Single
  * is re-encrypted on the next save.
  */
 @Single
-class SecretStore {
+open class SecretStore {
 
     private fun key(): SecretKey {
         val store = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
@@ -51,7 +51,7 @@ class SecretStore {
     }
 
     /** Returns the ciphertext for [plain], or the empty string when there is nothing to hide. */
-    fun encrypt(plain: String): String {
+    open fun encrypt(plain: String): String {
         if (plain.isEmpty()) return ""
         return try {
             val cipher = Cipher.getInstance(TRANSFORMATION)
@@ -65,14 +65,15 @@ class SecretStore {
                 Base64.NO_WRAP,
             )
         } catch (t: Throwable) {
-            // Keystore failures can surface as Error subclasses, not just Exception.
-            t.printStackTrace()
-            plain
+            // Keystore failures can surface as Error subclasses, not just Exception. Never fall
+            // back to plain text: the caller must fail instead of silently storing a secret in
+            // the clear, which would defeat the encryption this store promises.
+            throw SecretStoreException(cause = t)
         }
     }
 
     /** Returns the plaintext of [stored]; an untagged value is already plain and passes through. */
-    fun decrypt(stored: String): String {
+    open fun decrypt(stored: String): String {
         if (stored.isEmpty() || !stored.startsWith(PREFIX)) return stored
         return try {
             val payload = Base64.decode(
@@ -108,13 +109,24 @@ class SecretStore {
         }
     }
 
-    private companion object {
-        const val ANDROID_KEYSTORE = "AndroidKeyStore"
-        const val KEY_ALIAS = "nextplayer_cloud_secrets"
-        const val TRANSFORMATION = "AES/GCM/NoPadding"
-        const val KEY_SIZE_BITS = 256
-        const val TAG_LENGTH_BITS = 128
-        const val IV_LENGTH_BYTES = 12
-        const val PREFIX = "v1:"
+    companion object {
+        const val KEY_UNAVAILABLE_MESSAGE = "设备密钥不可用，账号未保存"
+
+        private const val ANDROID_KEYSTORE = "AndroidKeyStore"
+        private const val KEY_ALIAS = "nextplayer_cloud_secrets"
+        private const val TRANSFORMATION = "AES/GCM/NoPadding"
+        private const val KEY_SIZE_BITS = 256
+        private const val TAG_LENGTH_BITS = 128
+        private const val IV_LENGTH_BYTES = 12
+        private const val PREFIX = "v1:"
     }
 }
+
+/** Raised when a secret cannot be encrypted, so the caller must refuse to save it. */
+class SecretStoreException(
+    message: String = SecretStore.KEY_UNAVAILABLE_MESSAGE,
+    cause: Throwable? = null,
+) : Exception(
+    message,
+    cause,
+)

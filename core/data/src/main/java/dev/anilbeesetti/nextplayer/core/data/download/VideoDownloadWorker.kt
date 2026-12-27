@@ -9,6 +9,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
+import dev.anilbeesetti.nextplayer.core.common.net.CleartextPolicy
 import dev.anilbeesetti.nextplayer.core.data.openlist.OpenListApi
 import dev.anilbeesetti.nextplayer.core.data.repository.OpenListAccountRepository
 import dev.anilbeesetti.nextplayer.core.database.dao.DownloadDao
@@ -16,6 +17,7 @@ import dev.anilbeesetti.nextplayer.core.database.entities.DOWNLOAD_STATUS_DONE
 import dev.anilbeesetti.nextplayer.core.database.entities.DOWNLOAD_STATUS_FAILED
 import dev.anilbeesetti.nextplayer.core.database.entities.DOWNLOAD_STATUS_PAUSED
 import dev.anilbeesetti.nextplayer.core.database.entities.DOWNLOAD_STATUS_RUNNING
+import dev.anilbeesetti.nextplayer.core.ui.R
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
@@ -72,7 +74,7 @@ class VideoDownloadWorker(context: Context, params: WorkerParameters) :
                 dao,
                 taskId,
                 DOWNLOAD_STATUS_FAILED,
-                error = "账号不存在",
+                error = applicationContext.getString(R.string.download_error_account_missing),
             )
             return Result.failure()
         }
@@ -88,9 +90,14 @@ class VideoDownloadWorker(context: Context, params: WorkerParameters) :
                     account.token,
                 ).resolve(task.remotePath).rawUrl
             }
-            if (raw.isNullOrBlank()) throw IllegalStateException("raw_url 为空")
+            if (raw.isNullOrBlank()) {
+                throw IllegalStateException(
+                    applicationContext.getString(R.string.download_error_missing_url),
+                )
+            }
 
             val connection = withContext(Dispatchers.IO) {
+                CleartextPolicy.requireAllowed(raw)
                 val connection = URL(raw).openConnection() as HttpURLConnection
                 connection.connectTimeout = 20_000
                 connection.readTimeout = 60_000
@@ -154,7 +161,11 @@ class VideoDownloadWorker(context: Context, params: WorkerParameters) :
                 }
             }
             file.delete()
-            if (!part.renameTo(file)) throw IllegalStateException("无法落盘")
+            if (!part.renameTo(file)) {
+                throw IllegalStateException(
+                    applicationContext.getString(R.string.download_error_write_failed),
+                )
+            }
             markStatus(
                 dao,
                 taskId,
@@ -215,7 +226,15 @@ class VideoDownloadWorker(context: Context, params: WorkerParameters) :
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setContentTitle(title)
             .setContentText(
-                if (total > 0) "已下载 " + format(downloaded) + " / " + format(total) else "下载中…",
+                if (total > 0) {
+                    context.getString(
+                        R.string.download_notification_progress,
+                        format(downloaded),
+                        format(total),
+                    )
+                } else {
+                    context.getString(R.string.download_notification_downloading)
+                },
             )
             .setOngoing(true)
             .setProgress(
@@ -248,7 +267,7 @@ class VideoDownloadWorker(context: Context, params: WorkerParameters) :
             manager.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_ID,
-                    "下载",
+                    context.getString(R.string.download_notification_channel),
                     NotificationManager.IMPORTANCE_LOW,
                 ),
             )

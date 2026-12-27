@@ -43,6 +43,7 @@ class AppModule {
         preferencesRepository: PreferencesRepository,
     ): ImageLoader = ImageLoader.Builder(context = context)
         .components {
+            add(CleartextInterceptor())
             add(CipherInterceptor(filesDir = context.filesDir))
             add(
                 VideoThumbnailDecoder.Factory(

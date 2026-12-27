@@ -9,7 +9,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.anilbeesetti.nextplayer.core.data.repository.PreferencesRepository
 import java.io.File
-import java.util.zip.ZipInputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -60,11 +59,20 @@ class PluginSettingsViewModel(
 
     /** Removes the plugin directory and falls the home feed back when it was the active source. */
     private fun deletePlugin(id: String) {
+        val dir = runCatching {
+            PluginFiles.pluginDir(
+                File(
+                    application.filesDir,
+                    "plugins",
+                ),
+                id,
+            )
+        }.getOrElse {
+            error = it.message ?: "invalid plugin id"
+            return
+        }
         viewModelScope.launch(Dispatchers.IO) {
-            File(
-                application.filesDir,
-                "plugins/$id",
-            ).deleteRecursively()
+            dir.deleteRecursively()
             if (preferencesRepository.applicationPreferences.value.pluginSourceId == id) {
                 preferencesRepository.updateApplicationPreferences {
                     it.copy(pluginSourceId = null)
@@ -88,67 +96,49 @@ class PluginSettingsViewModel(
     private suspend fun install(uri: Uri) = withContext(Dispatchers.IO) {
         val manifest = readManifest(uri)
         val id = manifest.getString("id")
-        require(id.matches(Regex("[a-zA-Z0-9._-]+"))) { "invalid plugin id: $id" }
-        val target = File(
-            application.filesDir,
-            "plugins/$id",
+        val target = PluginFiles.pluginDir(
+            File(
+                application.filesDir,
+                "plugins",
+            ),
+            id,
         )
         val tmp = File(
             application.cacheDir,
             "plugin_import_${System.currentTimeMillis()}",
         )
         tmp.mkdirs()
-        application.contentResolver.openInputStream(uri)?.use { input ->
-            ZipInputStream(input.buffered()).use { zip ->
-                var entry = zip.nextEntry
-                var extracted = 0
-                while (entry != null) {
-                    if (!entry.isDirectory) {
-                        val out = File(
-                            tmp,
-                            entry.name,
-                        )
-                        // zip slip guard
-                        if (!out.canonicalPath.startsWith(tmp.canonicalPath)) {
-                            throw IllegalArgumentException("bad entry path: ${entry.name}")
-                        }
-                        out.parentFile?.mkdirs()
-                        out.outputStream().use { zip.copyTo(it) }
-                        extracted++
-                    }
-                    entry = zip.nextEntry
-                }
-                require(extracted > 0) { "empty zip" }
-            }
-        } ?: throw IllegalStateException("cannot open selected file")
-        require(
-            File(
-                tmp,
-                "manifest.json",
-            ).isFile,
-        ) { "manifest.json missing" }
-        target.deleteRecursively()
-        target.parentFile?.mkdirs()
-        val moved = tmp.renameTo(target) || (target.deleteRecursively() && tmp.renameTo(target))
-        check(moved) { "install: rename failed" }
+        try {
+            application.contentResolver.openInputStream(uri)?.use { input ->
+                PluginFiles.extractZip(
+                    input,
+                    tmp,
+                )
+            } ?: throw IllegalStateException("cannot open selected file")
+            require(
+                File(
+                    tmp,
+                    "manifest.json",
+                ).isFile,
+            ) { "manifest.json missing" }
+            target.deleteRecursively()
+            target.parentFile?.mkdirs()
+            val moved = tmp.renameTo(target) || (target.deleteRecursively() && tmp.renameTo(target))
+            check(moved) { "install: rename failed" }
+        } finally {
+            if (tmp.exists()) tmp.deleteRecursively()
+        }
         true
     }
 
     private fun readManifest(uri: Uri): JSONObject {
-        application.contentResolver.openInputStream(uri)?.use { input ->
-            ZipInputStream(input.buffered()).use { zip ->
-                var entry = zip.nextEntry
-                while (entry != null) {
-                    if (entry.name ==
-                        "manifest.json"
-                    ) {
-                        return JSONObject(zip.readBytes().decodeToString())
-                    }
-                    entry = zip.nextEntry
-                }
-            }
-        }
-        throw IllegalArgumentException("manifest.json not found in zip")
+        val text = application.contentResolver.openInputStream(uri)?.use { input ->
+            PluginFiles.readZipEntry(
+                input,
+                "manifest.json",
+            )
+        } ?: throw IllegalArgumentException("manifest.json not found in zip")
+        return JSONObject(text)
     }
 
     private fun reload() {

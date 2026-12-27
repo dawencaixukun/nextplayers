@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import dev.anilbeesetti.nextplayer.core.common.di.DiQualifiers
+import dev.anilbeesetti.nextplayer.core.common.net.CleartextPolicy
 import dev.anilbeesetti.nextplayer.core.model.M3UPlaylist
 import dev.anilbeesetti.nextplayer.core.model.M3UPlaylistItem
 import java.io.IOException
@@ -44,6 +45,7 @@ class M3UParser(
         resultCatching {
             val sourceUri = URI(url).takeIf { it.isValidNetworkUri(schemes = HTTP_SCHEMES) }
                 ?: throw IllegalArgumentException("M3U URL must use HTTP or HTTPS")
+            CleartextPolicy.requireAllowed(sourceUri.toString())
             val connection = URL(sourceUri.toString()).openConnection() as HttpURLConnection
             try {
                 connection.connectTimeout = NETWORK_TIMEOUT_MILLIS

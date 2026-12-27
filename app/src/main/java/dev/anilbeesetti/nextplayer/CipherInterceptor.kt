@@ -3,6 +3,7 @@ package dev.anilbeesetti.nextplayer
 import android.util.Base64
 import coil3.intercept.Interceptor
 import coil3.request.ImageResult
+import dev.anilbeesetti.nextplayer.core.common.net.CleartextPolicy
 import java.io.File
 import java.net.URL
 import javax.crypto.BadPaddingException
@@ -51,6 +52,7 @@ class CipherInterceptor(private val filesDir: File) : Interceptor {
     }
 
     private fun fetch(url: String): ByteArray {
+        CleartextPolicy.requireAllowed(url)
         val conn = URL(url).openConnection() as javax.net.ssl.HttpsURLConnection
         conn.connectTimeout = 30_000
         conn.readTimeout = 30_000
@@ -101,7 +103,11 @@ class CipherInterceptor(private val filesDir: File) : Interceptor {
                     ?: return@flatMap emptyList()
                 val iv = json.optString("imageCipherIv").takeIf { it.isNotEmpty() } ?: key
                 val hosts = json.optJSONArray("imageCipherHosts") ?: return@flatMap emptyList()
-                (0 until hosts.length()).map { hosts.optString(it) to (key to iv) }
+                CleartextPolicy.declareBaseUrl(json.optString("baseUrl"))
+                (0 until hosts.length()).map { index ->
+                    val host = hosts.optString(index)
+                    host to (key to iv)
+                }
             }
             ?.toMap()
             ?: emptyMap()

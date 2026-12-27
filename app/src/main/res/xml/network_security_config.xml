@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  OpenList 地址与插件 baseUrl 是运行时填写的，无法静态列入 XML，所以平台层放开明文。
+  实际策略由 core/common 的 CleartextPolicy 按请求强制：仅用户声明的 http 地址可用 http，
+  其余一律拒绝。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
