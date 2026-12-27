@@ -1,5 +1,6 @@
 package dev.anilbeesetti.nextplayer.core.data.repository
 
+import dev.anilbeesetti.nextplayer.core.data.openlist.CloudSubtitle
 import dev.anilbeesetti.nextplayer.core.model.Video
 import kotlinx.coroutines.flow.Flow
 
@@ -31,6 +32,15 @@ interface CloudHistoryRepository {
 
     /** Resolves a fresh playback URL for one identity URI produced by [identityOf]. */
     suspend fun playbackUrl(identity: String): String?
+
+    /**
+     * Subtitles stored next to the cloud video at [path]: same folder, same base name, .srt or
+     * .ass, each resolved to a fresh signed URL.
+     */
+    suspend fun subtitlesForPath(path: String): List<CloudSubtitle>
+
+    /** Same as [subtitlesForPath], for the cloud video [url] was resolved from. */
+    suspend fun subtitlesForUrl(url: String): List<CloudSubtitle>
 
     /** Last saved playback position (milliseconds) for one cloud path, or 0. */
     suspend fun positionOf(path: String): Long

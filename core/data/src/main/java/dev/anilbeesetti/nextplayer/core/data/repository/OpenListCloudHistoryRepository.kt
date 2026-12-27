@@ -1,5 +1,6 @@
 package dev.anilbeesetti.nextplayer.core.data.repository
 
+import dev.anilbeesetti.nextplayer.core.data.openlist.CloudSubtitle
 import dev.anilbeesetti.nextplayer.core.database.dao.CloudHistoryDao
 import dev.anilbeesetti.nextplayer.core.database.dao.DownloadDao
 import dev.anilbeesetti.nextplayer.core.database.entities.CloudHistoryEntity
@@ -68,6 +69,17 @@ class OpenListCloudHistoryRepository(
             )
         }
         return url
+    }
+
+    override suspend fun subtitlesForPath(path: String): List<CloudSubtitle> {
+        if (path.isBlank()) return emptyList()
+        return indexRepository.subtitlesFor(path = path)
+    }
+
+    override suspend fun subtitlesForUrl(url: String): List<CloudSubtitle> {
+        if (url.isBlank()) return emptyList()
+        val row = runCatching { dao.byUrl(url = url) }.getOrNull() ?: return emptyList()
+        return subtitlesForPath(path = row.path)
     }
 
     override suspend fun positionOf(path: String): Long =

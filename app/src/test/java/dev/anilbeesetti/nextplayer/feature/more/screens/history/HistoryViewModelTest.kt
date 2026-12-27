@@ -1,6 +1,7 @@
 package dev.anilbeesetti.nextplayer.feature.more.screens.history
 
 import androidx.lifecycle.viewModelScope
+import dev.anilbeesetti.nextplayer.core.data.openlist.CloudSubtitle
 import dev.anilbeesetti.nextplayer.core.data.repository.CloudHistoryItem
 import dev.anilbeesetti.nextplayer.core.data.repository.CloudHistoryRepository
 import dev.anilbeesetti.nextplayer.core.data.repository.MediaRepository
@@ -51,6 +52,10 @@ class HistoryViewModelTest {
         override suspend fun clear() = Unit
 
         override suspend fun playbackUrl(identity: String): String? = null
+
+        override suspend fun subtitlesForPath(path: String): List<CloudSubtitle> = emptyList()
+
+        override suspend fun subtitlesForUrl(url: String): List<CloudSubtitle> = emptyList()
 
         override suspend fun positionOf(path: String): Long = 0L
 

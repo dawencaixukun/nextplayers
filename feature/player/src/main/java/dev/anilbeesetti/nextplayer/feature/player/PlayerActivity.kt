@@ -2,6 +2,7 @@ package dev.anilbeesetti.nextplayer.feature.player
 
 import android.annotation.SuppressLint
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.graphics.Color
@@ -34,6 +35,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import dev.anilbeesetti.nextplayer.core.common.extensions.getInitialDirectoryUri
 import dev.anilbeesetti.nextplayer.core.common.extensions.getMediaContentUri
 import dev.anilbeesetti.nextplayer.core.common.service.registerForSuspendActivityResult
+import dev.anilbeesetti.nextplayer.core.data.openlist.CloudSubtitle
 import dev.anilbeesetti.nextplayer.core.data.repository.CloudHistoryRepository
 import dev.anilbeesetti.nextplayer.core.data.repository.PlaylistRepository
 import dev.anilbeesetti.nextplayer.core.data.repository.PreferencesRepository
@@ -72,6 +74,27 @@ import kotlinx.coroutines.withContext
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
+
+/**
+ * Builds one subtitle configuration per same-name cloud subtitle.
+ *
+ * The first match is marked as the default track so it is shown straight away; any other name
+ * twin stays selectable in the subtitle menu. The player fetches network subtitles itself, so
+ * the charset conversion used for local files is skipped.
+ */
+internal suspend fun Context.toCloudSubtitleConfigurations(
+    subtitles: List<CloudSubtitle>,
+    subtitleEncoding: String,
+): List<MediaItem.SubtitleConfiguration> = subtitles.mapIndexed { index, subtitle ->
+    uriToSubtitleConfiguration(
+        uri = Uri.parse(subtitle.url),
+        subtitleEncoding = subtitleEncoding,
+        isSelected = index == 0,
+        label = subtitle.name,
+        filename = subtitle.name,
+        useMediaSourceForNetwork = true,
+    )
+}
 
 internal fun shouldResumeExistingPlayback(
     returningFromBackground: Boolean,
@@ -443,18 +466,55 @@ class PlayerActivity : ComponentActivity() {
      */
     private suspend fun resolveCloudQueue(queue: PlaylistMediaQueue?): PlaylistMediaQueue? {
         if (queue == null) return null
-        val items = queue.mediaItems.map { item ->
+        val items = queue.mediaItems.mapIndexed { index, item ->
             val identity = item.mediaId
-            CloudHistoryRepository.pathOfIdentity(identity = identity) ?: return@map item
+            val path = CloudHistoryRepository.pathOfIdentity(identity = identity)
+                ?: return@mapIndexed item
             val url = runCatching { cloudHistoryRepository.playbackUrl(identity = identity) }
                 .getOrNull()
-                ?: return@map item
+                ?: return@mapIndexed item
+            // Only the item that starts playing is probed; a long playlist must not fire one
+            // directory listing per entry.
+            val cloudSubs = if (index == queue.startIndex) {
+                val subtitles = runCatching {
+                    cloudHistoryRepository.subtitlesForPath(path = path)
+                }.getOrDefault(emptyList())
+                toCloudSubtitleConfigurations(
+                    subtitles = subtitles,
+                    subtitleEncoding = playerPreferences.subtitleTextEncoding,
+                )
+            } else {
+                emptyList()
+            }
+            val existing = item.localConfiguration?.subtitleConfigurations.orEmpty()
             item.buildUpon()
                 .setUri(url)
                 .setMediaId(url)
+                .setSubtitleConfigurations(existing + cloudSubs)
                 .build()
         }
         return queue.copy(mediaItems = items)
+    }
+
+    /** Same-folder, same-name cloud subtitles for one signed playback URL. */
+    private suspend fun cloudSubtitleConfigurations(
+        url: String,
+    ): List<MediaItem.SubtitleConfiguration> {
+        if (
+            !url.startsWith(
+                prefix = "http",
+                ignoreCase = true,
+            )
+        ) {
+            return emptyList()
+        }
+        val subtitles = runCatching {
+            cloudHistoryRepository.subtitlesForUrl(url = url)
+        }.getOrDefault(emptyList())
+        return toCloudSubtitleConfigurations(
+            subtitles = subtitles,
+            subtitleEncoding = playerPreferences.subtitleTextEncoding,
+        )
     }
 
     private suspend fun playVideo(uri: Uri, playlistId: Long?) = withContext(Dispatchers.Default) {
@@ -516,10 +576,15 @@ class PlayerActivity : ComponentActivity() {
                 useMediaSourceForNetwork = true,
             )
         }
+        val cloudSubs = if (request.isApiAccess) {
+            emptyList()
+        } else {
+            cloudSubtitleConfigurations(url = uri.toString())
+        }
         val mediaItems = request.createMediaItems(
             playlist,
             mediaItemIndexToPlay,
-            apiSubs,
+            apiSubs + cloudSubs,
         )
         ensureActive()
 
