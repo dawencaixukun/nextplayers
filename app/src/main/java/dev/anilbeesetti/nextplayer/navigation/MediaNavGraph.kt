@@ -22,28 +22,12 @@ fun EntryProviderScope<NavKey>.mediaNavGraph(context: Context, backStack: NavBac
         onFolderClick = backStack::navigateToMediaPickerScreen,
         onSettingsClick = backStack::navigateToSettings,
         onSearchClick = backStack::navigateToSearch,
-        onPlayStream = { uri, headers, mimeType, userAgent ->
-            context.startPlayback(
-                uri = uri,
-                headers = headers,
-                mimeType = mimeType,
-                userAgent = userAgent,
-            )
-        },
     )
 
     searchEntry(
         onNavigateUp = { backStack.removeLastIfNotRoot() },
         onPlayVideo = { uri -> context.startPlayback(uri = uri) },
         onFolderClick = backStack::navigateToMediaPickerScreen,
-        onPlayStream = { uri, headers, mimeType, userAgent ->
-            context.startPlayback(
-                uri = uri,
-                headers = headers,
-                mimeType = mimeType,
-                userAgent = userAgent,
-            )
-        },
     )
 }
 

@@ -24,10 +24,6 @@ class CleartextPolicyTest {
             CleartextPolicy.BLOCKED_MESSAGE,
             error.message,
         )
-        assertEquals(
-            "cleartext_blocked",
-            error.code,
-        )
     }
 
     @Test
@@ -44,14 +40,6 @@ class CleartextPolicyTest {
         assertTrue(CleartextPolicy.isAllowed("http://lan.example.com/thumb"))
         assertTrue(CleartextPolicy.isAllowed("http://lan.example.com:80/thumb"))
         assertFalse(CleartextPolicy.isAllowed("http://lan.example.com:8080/thumb"))
-    }
-
-    @Test
-    fun declaredHostAllowsHttpOnAnyPort() {
-        CleartextPolicy.declareHost("media.example.com")
-        assertTrue(CleartextPolicy.isAllowed("http://media.example.com:8080/cover.jpg"))
-        assertTrue(CleartextPolicy.isPluginUrlAllowed("http://media.example.com/cover.jpg"))
-        assertFalse(CleartextPolicy.isAllowed("http://other.example.com/cover.jpg"))
     }
 
     @Test
@@ -81,19 +69,5 @@ class CleartextPolicyTest {
         assertTrue(CleartextPolicy.isAllowed("content://media/external/video/1"))
         assertTrue(CleartextPolicy.isAllowed("not a url"))
         assertTrue(CleartextPolicy.isAllowed(""))
-    }
-
-    @Test
-    fun pluginUrlsRejectNonHttpSchemes() {
-        assertFalse(CleartextPolicy.isPluginUrlAllowed("file:///etc/hosts"))
-        assertFalse(CleartextPolicy.isPluginUrlAllowed("ftp://example.com/video.mp4"))
-        assertFalse(CleartextPolicy.isPluginUrlAllowed("javascript:alert(1)"))
-        val error = assertThrows(CleartextBlockedException::class.java) {
-            CleartextPolicy.requireAllowedPluginUrl("file:///etc/hosts")
-        }
-        assertEquals(
-            "cleartext_blocked",
-            error.code,
-        )
     }
 }

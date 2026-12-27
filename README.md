@@ -30,17 +30,12 @@
 - Media3/ExoPlayer 内核，手势亮度音量进度、倍速、字幕、音轨
 - 后台播放、画中画、睡眠定时
 
-### 插件系统（v1）
-- 由网站打包的插件 zip（manifest.json + endpoints.json）导入即用
-- 声明式 JSON 描述接口，JSONPath 字段映射，无需写代码
-- 接口规范见 [docs/plugin-spec.md](docs/plugin-spec.md)
-
 ## 搜索范围
 
-搜索框的结果取决于当前选中的来源：
+搜索框合并两个来源的结果：
 
-- **默认（未选插件源）**：本地媒体库（视频与文件夹，支持多词）+ 当前 OpenList 账号的云端索引。
-- **选中某个插件源**：只搜该插件的服务端搜索结果，本地与 OpenList 不参与，向下滚动加载下一页。
+- **本地媒体库**：视频与文件夹，支持多词。
+- **当前 OpenList 账号的云端索引**：已扫描的视频。
 
 云端搜索是在本机索引里按**视频文件名**做包含匹配，不是 OpenList 服务器全库搜索：
 
@@ -55,7 +50,7 @@
 - 最新 APK：[GitHub Releases](https://github.com/dawencaixukun/nextplayers/releases/latest)（手机装 `arm64-v8a`，模拟器用 `x86_64`）
 - 应用名 **nps**，包名 `cc.caiwen.nps`，可与原版 Next Player 并存安装；debug 构建包名为 `cc.caiwen.nps.debug`
 - 版本号 `0.22.2-nps.1`（versionCode 80），与原版 Next Player 的版本线错开
-- 从旧版 nps 升级前请先看[发布说明](docs/release-notes/v0.22.2-nps.1.md)：包名变更后按全新应用处理，观看记录、OpenList 账号、扫描检查点、已下载文件、已安装插件、SAF 目录授权六项需要重新设置，**已下载的文件需要重新下载**
+- 从旧版 nps 升级前请先看[发布说明](docs/release-notes/v0.22.2-nps.1.md)：包名变更后按全新应用处理，观看记录、OpenList 账号、扫描检查点、已下载文件、SAF 目录授权五项需要重新设置，**已下载的文件需要重新下载**
 
 ## 快速开始
 

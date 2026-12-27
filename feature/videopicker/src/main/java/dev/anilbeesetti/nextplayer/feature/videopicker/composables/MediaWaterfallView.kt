@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -951,6 +952,7 @@ private fun ContinueCard(row: ContinueRow, onClick: () -> Unit) {
                 .clip(shape = MaterialTheme.shapes.medium)
                 .background(color = MaterialTheme.colorScheme.surfaceColorAtElevation(1.dp)),
         ) {
+            var thumbBlocked by remember { mutableStateOf(false) }
             if (row.thumb != null) {
                 AsyncImage(
                     model = ImageRequest.Builder(context = LocalContext.current)
@@ -959,9 +961,13 @@ private fun ContinueCard(row: ContinueRow, onClick: () -> Unit) {
                         .build(),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
+                    onError = { state ->
+                        thumbBlocked = isCleartextBlocked(state.result.throwable)
+                    },
                     modifier = Modifier.fillMaxSize(),
                 )
             }
+            if (thumbBlocked) BlockedThumbnailOverlay()
             if (progress != null) {
                 Box(
                     modifier = Modifier

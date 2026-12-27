@@ -44,7 +44,6 @@ class AppModule {
     ): ImageLoader = ImageLoader.Builder(context = context)
         .components {
             add(CleartextInterceptor())
-            add(CipherInterceptor(filesDir = context.filesDir))
             add(
                 VideoThumbnailDecoder.Factory(
                     thumbnailStrategy = {

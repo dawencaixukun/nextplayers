@@ -8,11 +8,6 @@
     <string name="settings">设置</string>
     <string name="source_openlist">OpenList</string>
     <string name="cloud_storage">OpenList 设置</string>
-    <string name="plugin_name">插件</string>
-    <string name="plugin_description">安装和管理网站插件</string>
-    <string name="plugin_empty">尚未安装插件</string>
-    <string name="plugin_import">导入插件</string>
-    <string name="plugin_import_hint">导入由网站打包的插件 zip（manifest.json + endpoints.json）</string>
     <string name="cloud_storage_description">OpenList 服务器、账号与已索引的目录</string>
     <string name="done">确定</string>
     <string name="appearance_name">外观</string>
@@ -444,6 +439,7 @@
         <item quantity="other">已索引 %1$d 个视频</item>
     </plurals>
     <!-- OpenList 连接失败的四类提示 -->
+    <string name="thumbnail_cleartext_blocked">此地址未声明允许明文访问（http），已阻止连接</string>
     <string name="openlist_cleartext_title">使用明文连接？</string>
     <string name="openlist_cleartext_message">将使用明文（http）连接 %1$s，账号和密码会在网络中明文传输。确认仍要保存这个地址吗？</string>
     <string name="openlist_cleartext_keep">仍要保存</string>
@@ -479,9 +475,6 @@
     <string name="cloud_page_load_failed">分页失败</string>
     <string name="cloud_rename_failed">重命名失败：文件名无效或服务端拒绝</string>
     <string name="cloud_download_queued">已加入下载队列 %1$d 个视频</string>
-    <string name="cloud_plugin_load_failed">插件加载失败：%1$s（%2$s）</string>
-    <string name="cloud_plugin_load_failed_plain">插件加载失败</string>
-    <string name="cloud_plugin_load_unknown">未知加载失败</string>
     <string name="cloud_load_failed">加载失败</string>
     <string name="cloud_play_url_resolve_failed">无法解析播放地址：%1$s</string>
     <string name="cloud_play_link_failed">无法获取播放直链：%1$s</string>

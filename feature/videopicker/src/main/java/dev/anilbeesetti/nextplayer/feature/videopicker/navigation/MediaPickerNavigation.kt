@@ -25,19 +25,12 @@ fun EntryProviderScope<NavKey>.mediaPickerEntry(
     onFolderClick: (folderPath: String) -> Unit,
     onSettingsClick: () -> Unit,
     onSearchClick: () -> Unit,
-    onPlayStream: (
-        uri: Uri,
-        headers: Map<String, String>,
-        mimeType: String?,
-        userAgent: String?,
-    ) -> Unit = { uri, _, _, _ -> onPlayVideo(uri) },
 ) {
     entry<MediaPickerRoute> { key ->
         val output = MediaPickerViewModel.Output(
             navigateUp = onNavigateUp,
             playVideo = onPlayVideo,
             playVideos = onPlayVideos,
-            playStream = onPlayStream,
             openFolder = onFolderClick,
             openSettings = onSettingsClick,
             openSearch = onSearchClick,

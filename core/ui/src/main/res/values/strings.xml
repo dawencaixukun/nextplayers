@@ -390,11 +390,6 @@
     <!-- Cloud storage (OpenList) entry in Settings. -->
     <string name="source_openlist">OpenList</string>
     <string name="cloud_storage">OpenList settings</string>
-    <string name="plugin_name">Plugins</string>
-    <string name="plugin_description">Install and manage website plugins</string>
-    <string name="plugin_empty">No plugins installed yet</string>
-    <string name="plugin_import">Import plugin</string>
-    <string name="plugin_import_hint">Import a plugin zip (manifest.json + endpoints.json) packaged from a website</string>
     <string name="cloud_storage_description">OpenList server, account and indexed folders</string>
     <string name="waterfall">Waterfall</string>
     <!-- Offline downloads -->
@@ -431,6 +426,7 @@
     <string name="openlist_no_folders_warning">With no folders selected, the whole server is listed: the same video stored on several drives will show up twice.</string>
     <string name="openlist_same_video_in_multiple_folders_hint">When the same video exists in several of these folders, only the copy in the first one is kept.</string>
     <string name="openlist_sign_in_again">Sign in again</string>
+    <string name="thumbnail_cleartext_blocked">This address is not declared for plain HTTP; connection blocked.</string>
     <string name="openlist_cleartext_title">Connect over plain HTTP?</string>
     <string name="openlist_cleartext_message">This connects to %1$s over plain HTTP (http): your username and password travel unencrypted. Save this address anyway?</string>
     <string name="openlist_cleartext_keep">Save anyway</string>
@@ -501,9 +497,6 @@
     <string name="cloud_page_load_failed">Couldn\'t load the next page</string>
     <string name="cloud_rename_failed">Rename failed: invalid file name or rejected by the server</string>
     <string name="cloud_download_queued">Added %1$d videos to downloads</string>
-    <string name="cloud_plugin_load_failed">Plugin failed to load: %1$s (%2$s)</string>
-    <string name="cloud_plugin_load_failed_plain">Plugin failed to load</string>
-    <string name="cloud_plugin_load_unknown">unknown error</string>
     <string name="cloud_load_failed">Couldn\'t load</string>
     <string name="cloud_play_url_resolve_failed">Couldn\'t resolve the playback address: %1$s</string>
     <string name="cloud_play_link_failed">Couldn\'t get a direct playback link: %1$s</string>

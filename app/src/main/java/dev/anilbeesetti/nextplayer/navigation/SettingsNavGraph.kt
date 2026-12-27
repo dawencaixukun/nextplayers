@@ -23,10 +23,8 @@ import dev.anilbeesetti.nextplayer.settings.navigation.navigateToGesturePreferen
 import dev.anilbeesetti.nextplayer.settings.navigation.navigateToLibraries
 import dev.anilbeesetti.nextplayer.settings.navigation.navigateToMediaLibraryPreferencesScreen
 import dev.anilbeesetti.nextplayer.settings.navigation.navigateToPlayerPreferences
-import dev.anilbeesetti.nextplayer.settings.navigation.navigateToPluginSettings
 import dev.anilbeesetti.nextplayer.settings.navigation.navigateToSubtitlePreferences
 import dev.anilbeesetti.nextplayer.settings.navigation.playerPreferencesEntry
-import dev.anilbeesetti.nextplayer.settings.navigation.pluginSettingsEntry
 import dev.anilbeesetti.nextplayer.settings.navigation.settingsEntry
 import dev.anilbeesetti.nextplayer.settings.navigation.subtitlePreferencesEntry
 
@@ -38,7 +36,6 @@ fun EntryProviderScope<NavKey>.settingsNavGraph(backStack: NavBackStack<NavKey>)
                 Setting.APPEARANCE -> backStack.navigateToAppearancePreferences()
                 Setting.MEDIA_LIBRARY -> backStack.navigateToMediaLibraryPreferencesScreen()
                 Setting.CLOUD -> backStack.navigateToCloudSettings()
-                Setting.PLUGINS -> backStack.navigateToPluginSettings()
                 Setting.PLAYER -> backStack.navigateToPlayerPreferences()
                 Setting.GESTURES -> backStack.navigateToGesturePreferences()
                 Setting.AUDIO -> backStack.navigateToAudioPreferences()
@@ -71,9 +68,6 @@ fun EntryProviderScope<NavKey>.settingsNavGraph(backStack: NavBackStack<NavKey>)
         onNavigateUp = { backStack.removeLastIfNotRoot() },
     )
     cloudSettingsEntry(
-        onNavigateUp = { backStack.removeLastIfNotRoot() },
-    )
-    pluginSettingsEntry(
         onNavigateUp = { backStack.removeLastIfNotRoot() },
     )
     generalPreferencesEntry(
