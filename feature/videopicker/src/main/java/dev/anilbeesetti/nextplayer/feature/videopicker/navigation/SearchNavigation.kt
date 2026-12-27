@@ -22,8 +22,12 @@ fun EntryProviderScope<NavKey>.searchEntry(
     onNavigateUp: () -> Unit,
     onPlayVideo: (uri: Uri) -> Unit,
     onFolderClick: (folderPath: String) -> Unit,
-    onPlayStream: (uri: Uri, headers: Map<String, String>, mimeType: String?, userAgent: String?) -> Unit =
-        { uri, _, _, _ -> onPlayVideo(uri) },
+    onPlayStream: (
+        uri: Uri,
+        headers: Map<String, String>,
+        mimeType: String?,
+        userAgent: String?,
+    ) -> Unit = { uri, _, _, _ -> onPlayVideo(uri) },
 ) {
     entry<SearchRoute> {
         val output = SearchViewModel.Output(
