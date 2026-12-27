@@ -14,9 +14,9 @@ android {
     defaultConfig {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        applicationId = "dev.anilbeesetti.nextplayer"
-        versionCode = 79
-        versionName = "0.22.1"
+        applicationId = "cc.caiwen.nps"
+        versionCode = 80
+        versionName = "0.22.2-nps.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
     }
@@ -51,11 +51,11 @@ android {
         getByName("debug") {
             isDebuggable = true
             applicationIdSuffix = ".debug"
-            // Keep the product name on the launcher; "Next Player Debug" is a build artifact.
+            // Keep the product name on the launcher; "nps Debug" is a build artifact.
             resValue(
                 "string",
                 "app_name",
-                "Next Player",
+                "nps",
             )
         }
 
