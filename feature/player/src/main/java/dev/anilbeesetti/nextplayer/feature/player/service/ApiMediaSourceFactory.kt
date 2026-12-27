@@ -7,9 +7,11 @@ import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
+import dev.anilbeesetti.nextplayer.core.common.net.CleartextPolicy
 import dev.anilbeesetti.nextplayer.feature.player.utils.apiHeaders
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegSubtitleExtractorsFactory
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.withFfmpegSubtitles
+import java.io.IOException
 
 /** Creates independent sources so headers follow an item, including manifests, segments and subtitles. */
 @UnstableApi
@@ -42,19 +44,28 @@ internal class RequestHeadersDataSourceFactory(
     override fun createDataSource(): DataSource {
         val source = delegate.createDataSource()
         return object : DataSource by source {
-            override fun open(dataSpec: DataSpec): Long = source.open(
-                if (dataSpec.uri.scheme in listOf(
-                        "http",
-                        "https",
-                    )
+            override fun open(dataSpec: DataSpec): Long {
+                if (dataSpec.uri.scheme?.lowercase() == "http" &&
+                    !CleartextPolicy.isAllowed(dataSpec.uri.toString())
                 ) {
-                    dataSpec.buildUpon().setHttpRequestHeaders(
-                        headers + dataSpec.httpRequestHeaders,
-                    ).build()
-                } else {
-                    dataSpec
-                },
-            )
+                    // Reported as an IO failure so the player shows the blocked message instead of
+                    // streaming cleartext from a host the user never declared.
+                    throw IOException(CleartextPolicy.BLOCKED_MESSAGE)
+                }
+                return source.open(
+                    if (dataSpec.uri.scheme in listOf(
+                            "http",
+                            "https",
+                        )
+                    ) {
+                        dataSpec.buildUpon().setHttpRequestHeaders(
+                            headers + dataSpec.httpRequestHeaders,
+                        ).build()
+                    } else {
+                        dataSpec
+                    },
+                )
+            }
         }
     }
 }
